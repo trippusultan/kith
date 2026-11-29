@@ -52,6 +52,17 @@ try {
   assert.ok(r.status < 300, 'signals pass between the two');
   const sig = w.seen((e) => e.t === 'VOICE_SIGNAL').at(-1);
   assert.deepEqual(sig.user_ids, [bob.id]);
+  // camera and screen share in a DM call
+  const mine = (u) => w.seen((e) => e.t === 'VOICE_STATE_UPDATE' && e.d.user_id === u.id).at(-1);
+  assert.ok((await join(alice, dmAB.id, { video: true })).status < 300, 'a camera can be turned on in a DM call');
+  assert.equal(mine(alice).d.video, true);
+  assert.deepEqual(sorted(mine(alice).user_ids), sorted([alice.id, bob.id]), 'only the DM hears about it');
+  assert.ok((await join(alice, dmAB.id, { streaming: true, muted: true })).status < 300, 'and a screen shared');
+  assert.deepEqual([mine(alice).d.video, mine(alice).d.streaming, mine(alice).d.muted], [true, true, true], 'muting keeps the camera and the share');
+  assert.equal(lastCall(dmAB.id).ringing.length, 0, 'changing video does not ring anyone');
+  assert.equal((await join(alice, dmAB.id, { video: 'yes' })).body?.error, 'invalid_state', 'flags are booleans');
+  assert.ok(!(await w.stream(carol)).ready.d.voice_states.some((s) => s.user_id === alice.id), 'carol never sees the call');
+  assert.ok((await join(alice, dmAB.id, { video: false, streaming: false })).status < 300);
 
   // moving from a DM call to a voice channel tells the DM
   assert.ok((await join(alice, vc.id)).status < 300);

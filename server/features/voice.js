@@ -1,7 +1,7 @@
 // Voice channels: in-memory voice state plus WebRTC signalling relay (FEATURES.md 3.2),
 // extended with video, screen share and stage channels (3.16.5).
 const SIGNAL_TYPES = new Set(['offer', 'answer', 'candidate']);
-const MAX_SIGNAL_BYTES = 16 * 1024;
+const MAX_SIGNAL_BYTES = 48 * 1024; // an offer carrying audio plus cameras and screen shares both ways; the ops body cap is 64 KB
 const MAX_TOPIC = 120;
 const MAX_STATUS = 100;
 

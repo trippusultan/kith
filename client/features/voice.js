@@ -54,7 +54,35 @@ export class VoiceMesh {
   }
 
   _attach(p, track, stream) {
-    try { const sender = p.pc.addTrack(track, stream); if (sender) p.senders.set(track, sender); } catch { /* closing peer */ }
+    try {
+      // Reuse a slot of the same kind that nothing is sent on (left by a camera or share turned off, or opened by the
+      // other side), so the offer does not grow with every camera or screen share turned on and off.
+      const used = new Set([p.sender, ...p.senders.values()]);
+      const free = typeof p.pc.getTransceivers === 'function'
+        ? p.pc.getTransceivers().find((t) => !t.stopped && t.currentDirection !== 'stopped' && t.receiver?.track?.kind === track.kind && t.sender && !t.sender.track && !used.has(t.sender))
+        : null;
+      if (free && typeof free.sender.setStreams === 'function') {
+        const { sender } = free;
+        p.senders.set(track, sender);
+        sender.setStreams(stream); // the other side files the track under this stream (camera with the microphone, or a screen)
+        free.direction = 'sendrecv'; // still able to receive, should the other side send on this slot too
+        sender.replaceTrack(track).then(() => {
+          // turned off before the swap landed (and not turned on again onto this slot meanwhile): free the slot again
+          if (![...p.senders.values()].includes(sender)) sender.replaceTrack(null).catch(() => {});
+        }, () => {
+          if (p.senders.get(track) !== sender || p.closed) return;
+          p.senders.delete(track); // the swap failed: send it on a slot of its own instead
+          try { free.direction = 'recvonly'; this._addNew(p, track, stream); } catch { /* closing peer */ }
+        });
+        return;
+      }
+      this._addNew(p, track, stream);
+    } catch { /* closing peer */ }
+  }
+
+  _addNew(p, track, stream) {
+    const sender = p.pc.addTrack(track, stream);
+    if (sender) p.senders.set(track, sender);
   }
 
   /** Send `track` (grouped under `stream`) to every current and future peer; the browser then asks to renegotiate. */
@@ -374,11 +402,16 @@ export function install(app) {
 
   /* ---------- channel list ---------- */
 
-  const userOf = (guildId, userId) => app.state.guilds.get(guildId)?.members?.find((m) => m.user.id === userId)?.user;
+  const dmUserOf = (userId) => {
+    if (userId === app.state.me?.id) return app.state.me;
+    const ch = app.state.channels.get(session?.channelId ?? app.state.channelId);
+    return ch?.type === 'dm' ? ch.recipients?.find?.((r) => r.id === userId) : undefined;
+  };
+  const userOf = (guildId, userId) => (guildId == null ? dmUserOf(userId) : app.state.guilds.get(guildId)?.members?.find((m) => m.user.id === userId)?.user);
   const nameOf = (guildId, userId) => {
     const u = userOf(guildId, userId);
     if (!u) return 'Unknown member';
-    try { return app.displayName(u, { guild: app.state.guilds.get(guildId) }) || u.username; } catch { return u.username; }
+    try { return app.displayName(u, guildId == null ? {} : { guild: app.state.guilds.get(guildId) }) || u.username; } catch { return u.username; }
   };
 
   const participants = (channelId) => [...states.values()].filter((s) => s.channel_id === channelId);
@@ -903,7 +936,7 @@ export function install(app) {
     bar = h('div', { class: 'voice-bar', role: 'group', 'aria-label': 'Voice controls' },
       h('div', { class: 'voice-status' }, live, h('span', { class: 'voice-where' }, inDm ? titleOf(channel) : channel?.name ?? ''), pttState),
       h('div', { class: 'voice-actions' }, mute, deafen),
-      !inDm && h('div', { class: 'voice-actions' }, camera, share),
+      h('div', { class: 'voice-actions' }, camera, share),
       extras,
       h('div', { class: 'voice-actions' }, settingsBtn, leaveBtn));
     sync();
@@ -1147,27 +1180,9 @@ export function install(app) {
 
     // tiles
     const items = tileItems(speakers, { hasCamera: (id) => !!camStreamOf(id) });
-    if (v.focus && !items.some((i) => i.key === v.focus)) v.focus = null;
-    const layout = tileLayout(items, v.focus);
-    const byKey = new Map(items.map((i) => [i.key, i]));
-    for (const [key, t] of v.tiles) if (!byKey.has(key)) { if (t.video) t.video.srcObject = null; t.el.remove(); v.tiles.delete(key); }
-    const els = [];
-    for (const key of layout.order) {
-      let t = v.tiles.get(key);
-      if (!t) { t = makeTile(v, key); v.tiles.set(key, t); }
-      paintTile(v, t, byKey.get(key), channel.guild_id);
-      els.push(t.el);
-    }
-    const current = [...v.grid.children];
-    if (current.length !== els.length || current.some((el, i) => el !== els[i])) {
-      const refocus = els.includes(document.activeElement) ? document.activeElement : null;
-      v.grid.replaceChildren(...els);
-      for (const el of els) { const vid = el.querySelector('video'); if (vid && vid.paused) { try { const p = vid.play?.(); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ } } }
-      refocus?.focus();
-    }
-    v.grid.style.setProperty('--vc-cols', String(layout.columns));
-    v.grid.classList.toggle('has-focus', !!layout.focus);
+    paintGrid(v, items, channel.guild_id);
     v.empty.hidden = items.length > 0;
+
     v.empty.textContent = stage ? (instance ? 'Nobody is on stage yet.' : 'Nobody is on stage. Start the stage to give it a topic.') : 'Nobody is here yet. Join to start talking.';
 
     // stage lists
@@ -1191,6 +1206,66 @@ export function install(app) {
         list('Audience', audience.map(row), manage ? { label: 'Invite to speak', key: 'up', suppress: false } : null));
     });
   }
+
+  // The tiles of a view (a voice channel's, or a DM call's stage), kept in layout order with their elements reused.
+  function paintGrid(v, items, guildId) {
+    if (v.focus && !items.some((i) => i.key === v.focus)) v.focus = null;
+    const layout = tileLayout(items, v.focus);
+    const byKey = new Map(items.map((i) => [i.key, i]));
+    for (const [key, t] of v.tiles) if (!byKey.has(key)) { if (t.video) t.video.srcObject = null; t.el.remove(); v.tiles.delete(key); }
+    const els = [];
+    for (const key of layout.order) {
+      let t = v.tiles.get(key);
+      if (!t) { t = makeTile(v, key); v.tiles.set(key, t); }
+      paintTile(v, t, byKey.get(key), guildId);
+      els.push(t.el);
+    }
+    const current = [...v.grid.children];
+    if (current.length !== els.length || current.some((el, i) => el !== els[i])) {
+      const refocus = els.includes(document.activeElement) ? document.activeElement : null;
+      v.grid.replaceChildren(...els);
+      for (const el of els) { const vid = el.querySelector('video'); if (vid && vid.paused) { try { const p = vid.play?.(); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ } } }
+      refocus?.focus();
+    }
+    v.grid.style.setProperty('--vc-cols', String(layout.columns));
+    v.grid.classList.toggle('has-focus', !!layout.focus);
+  }
+
+  /* ---------- the DM call stage (FEATURES.md 3.18.5) ---------- */
+  // Under the header of the DM you are calling in, while anyone in the call has a camera or a screen share on.
+  const dmStage = {
+    channelId: null, focus: null, tiles: new Map(),
+    grid: h('div', { class: 'vc-grid', role: 'group', 'aria-label': 'Call video' }),
+  };
+  dmStage.el = h('section', { class: 'call-stage', 'aria-label': 'Call video', hidden: true }, dmStage.grid);
+  const clearStage = () => {
+    for (const t of dmStage.tiles.values()) { if (t.video) t.video.srcObject = null; t.el.remove(); }
+    dmStage.tiles.clear(); dmStage.focus = null;
+    dmStage.el.hidden = true;
+    if (document.fullscreenElement && dmStage.el.contains(document.fullscreenElement)) { try { document.exitFullscreen().catch(() => {}); } catch { /* ignore */ } }
+  };
+  dmStage.update = () => {
+    const id = dmStage.channelId;
+    const on = !!id && session?.channelId === id && app.state.channelId === id && dmStage.el.isConnected;
+    const items = on ? tileItems(participants(id), { hasCamera: (uid) => !!camStreamOf(uid) }) : [];
+    if (!items.some((i) => i.kind !== 'avatar')) { clearStage(); return; }
+    dmStage.el.hidden = false;
+    paintGrid(dmStage, items, null);
+  };
+  views.add(dmStage);
+  // Header decorators do not run for a page without a channel (the conversations list, an empty space), so a move
+  // anywhere takes the stage away unless it is to the DM itself.
+  const offDm = () => {
+    if (app.state.channels.get(app.state.channelId)?.type !== 'dm') { dmStage.channelId = null; dmStage.el.remove(); }
+    scheduleViews();
+  };
+  app.on('channel-selected', offDm);
+  app.on('guild-selected', offDm);
+  app.addHeaderDecorator((channel, guild, header) => {
+    dmStage.channelId = channel?.type === 'dm' ? channel.id : null;
+    if (dmStage.channelId && header?.after) { if (dmStage.el.previousElementSibling !== header) header.after(dmStage.el); } else dmStage.el.remove();
+    scheduleViews();
+  });
 
   function renderView(container, channel) {
     const v = {

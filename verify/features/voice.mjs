@@ -65,11 +65,12 @@ try {
   assert.deepEqual(sigEv.user_ids, [bob.id], 'VOICE_SIGNAL targets only the recipient'); assert.ok(!sigEv.guild_id);
   await Promise.all([A.none((f) => f.t === 'VOICE_SIGNAL'), C.none((f) => f.t === 'VOICE_SIGNAL')]);
   assert.equal((await w.op(bob, 5, { to_user_id: alice.id, channel_id: v1.id, signal: { type: 'answer', sdp: 'x'.repeat(10000) } })).status, 204, 'a 10 KB signal is fine');
+  assert.equal((await w.op(bob, 5, { to_user_id: alice.id, channel_id: v1.id, signal: { type: 'offer', sdp: 'x'.repeat(30000) } })).status, 204, 'so is a 30 KB offer (audio, cameras and screens both ways)');
   assert.equal((await A.next((f) => f.t === 'VOICE_SIGNAL')).d.signal.type, 'answer');
   assert.equal((await w.op(alice, 5, { to_user_id: bob.id, channel_id: v1.id, signal: { type: 'candidate', candidate: 'candidate:1 1 udp 1 1.2.3.4 5 typ host' } })).status, 204);
   assert.equal((await B.next((f) => f.t === 'VOICE_SIGNAL')).d.signal.candidate, 'candidate:1 1 udp 1 1.2.3.4 5 typ host');
 
-  for (const bad of ['just text', null, 42, { type: 'offer', sdp: 'x'.repeat(20000) }]) {
+  for (const bad of ['just text', null, 42, { type: 'offer', sdp: 'x'.repeat(50000) }]) {
     r = await w.op(alice, 5, { to_user_id: bob.id, channel_id: v1.id, signal: bad });
     assert.equal(r.status, 400); assert.equal(r.body.error, 'invalid_signal', 'bad signal ' + String(bad).slice(0, 12));
   }

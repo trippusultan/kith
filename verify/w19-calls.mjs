@@ -1,6 +1,6 @@
 // Calls in DMs in the real client: node verify/w19-calls.mjs
 // Alice presses Call in her DM with Bob; Bob, looking at a space, gets a ring card, declines, gets rung again and
-// joins from the card. Both see "In call" in the DM header, the voice bar names the DM and has no camera buttons,
+// joins from the card. Both see "In call" in the DM header, the voice bar names the DM,
 // and audio flows both ways over WebRTC. When Alice hangs up and Bob leaves, the call ends for both.
 import { start, assert, settle, DESKTOP, PHONE, noHScroll } from './w5-browser.mjs';
 
@@ -28,7 +28,7 @@ try {
   await a.click('button[data-action="call"]');
   await a.waitForSelector('.voice-bar');
   assert.ok((await a.locator('.voice-bar .voice-where').textContent()).includes('bob'), 'the bar names the DM');
-  assert.equal(await a.locator('.voice-bar button', { hasText: 'Camera on' }).count(), 0, 'DM calls are voice only');
+  assert.equal(await a.locator('.voice-bar button', { hasText: 'Camera on' }).count(), 1, 'DM calls can turn video on (w20 covers it)');
   await a.waitForSelector('.call-chip');
   assert.equal(await a.locator('button[data-action="call"]').count(), 0, 'no Call button while you are in the call');
 

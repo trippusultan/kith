@@ -105,3 +105,15 @@
 @media (max-width: 700px) { .call-ring { top: calc(10px + env(safe-area-inset-top)); bottom: auto; left: 10px; right: 10px; width: auto; animation-name: call-down; } }
 @keyframes call-down { from { transform: translateY(-12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .call-ring, .call-ring-icon { animation: none; } }
+
+/* the DM call stage: video and screen shares under the DM's header (FEATURES.md 3.18.5) */
+.call-stage { flex: none; max-height: 42vh; overflow-y: auto; padding: 12px 24px; box-shadow: inset 0 -1px var(--line); background: var(--ground); }
+.call-stage[hidden] { display: none; }
+.call-stage .vc-grid { max-width: 760px; margin: 0 auto; }
+.call-stage .vc-grid:not(:empty) { margin-top: 0; }
+.call-stage .vc-grid.has-focus .vc-tile.focus { max-height: 36vh; }
+@media (max-width: 640px) {
+  .call-stage { max-height: 34vh; padding: 10px 14px; }
+  .call-stage .vc-grid, .call-stage .vc-grid.has-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .call-stage .vc-tile.screen, .call-stage .vc-grid.has-focus .vc-tile.focus { grid-column: 1 / -1; }
+}
