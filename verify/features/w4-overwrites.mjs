@@ -169,6 +169,23 @@ try {
   assert.equal((await put(alice, nook.id, dave.id, { type: 'member', allow: [], deny: ['view_channel'] })).status, 200);
   assert.ok(w.seen((p) => p.t === 'CHANNEL_DELETE' && p.d.id === nook.id).filter((p) => sameIds(p.user_ids || [], [dave.id])).length === 2, 'and loses it again on a new deny');
 
+  // ---- losing sight of a channel is not its deletion: later role changes still move people in and out ----
+  const den = await w.channel(alice, g.id, 'den');
+  const hid = await role('Hid', bob);
+  const roleOf = (method) => call(method, `/api/guilds/${g.id}/members/${bob.id}/roles/${hid.id}`, { token: alice.token });
+  const moved = (t) => w.seen((p) => p.t === t && p.d.id === den.id && sameIds(p.user_ids || [], [bob.id]));
+  w.bus.clear();
+  assert.equal((await put(alice, den.id, hid.id, { type: 'role', allow: [], deny: ['view_channel'] })).status, 200);
+  assert.equal(moved('CHANNEL_DELETE').length, 1, 'bob loses the den through his role');
+  w.bus.clear();
+  assert.equal((await roleOf('DELETE')).status, 204);
+  assert.equal(moved('CHANNEL_CREATE').length, 1, 'taken off the role, bob gets CHANNEL_CREATE for the den');
+  assert.equal(await see(bob, den.id), 200);
+  w.bus.clear();
+  assert.equal((await roleOf('PUT')).status, 204);
+  assert.equal(moved('CHANNEL_DELETE').length, 1, 'given the role back, bob gets CHANNEL_DELETE for the den');
+  assert.equal(await see(bob, den.id), 404);
+
   // ---- cascade ----
   assert.ok(count('SELECT COUNT(*) AS n FROM channel_overwrites WHERE channel_id = ?', lab.id) > 0);
   assert.equal((await call('DELETE', `/api/channels/${lab.id}`, { token: alice.token })).status, 204);
