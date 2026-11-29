@@ -14,6 +14,7 @@ Demo: [kith.web.app](https://kith.web.app). Its server runs on a free host that 
 - Accounts with two-factor sign-in (TOTP and backup codes), profiles, friends and blocking.
 - Webhooks, and bots with slash commands. `examples/echo-bot.mjs` is a working bot.
 - Three themes, keyboard shortcuts and a quick switcher. On phones you can slide to open the channel list or to reply, with a haptic tick.
+- Hearth, an optional membership: 4,000-character messages, 200 MB files and 1 GB of storage, custom emoji from any of your spaces in every chat, and a mark beside your name. There are no payments. Admins of a server make codes and hand them out.
 
 ## Run it
 
@@ -37,6 +38,8 @@ Settings come from the environment:
 Opening a database made by an older version upgrades it in place.
 
 Voice needs no setup on one machine or a LAN. To reach people across the internet, add STUN or TURN servers under `voice.iceServers` in `PARLEY_CONFIG`.
+
+To let someone make Hearth codes, list their username under `hearth.admins`: `PARLEY_CONFIG='{"hearth":{"admins":["yourname"]}}'`. They'll find "Hearth" in their account menu. The role goes to the first account seen with that name, so register the name before you list it if anyone can sign up.
 
 The code still says `parley` in places (file names, storage keys, `PARLEY_CONFIG`). That was the working name.
 

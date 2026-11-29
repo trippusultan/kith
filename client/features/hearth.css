@@ -1,0 +1,41 @@
+/* Hearth: the member mark and the Hearth page. Theme tokens only. */
+.hearth-badge { display: inline-flex; align-items: center; margin-left: 5px; vertical-align: -2px; line-height: 0; }
+.hearth-arch { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hearth-flame { fill: var(--honey); }
+.hearth-badge .hearth-arch { stroke: var(--faint); }
+
+.hearth-dlg { width: min(560px, calc(100vw - 32px)); }
+.hearth-page { display: grid; gap: 18px; }
+
+.hearth-status { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--recess); }
+.hearth-status .hearth-flame { fill: var(--faint); transition: fill .3s ease; }
+.hearth-status.is-on .hearth-flame { fill: var(--honey); }
+.hearth-big { flex: none; line-height: 0; }
+.hearth-state { margin: 0; font-weight: 600; color: var(--text); }
+.hearth-sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+.hearth-perks { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hearth-perks th, .hearth-perks td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.hearth-perks thead th { color: var(--faint); font-weight: 500; font-size: 12px; letter-spacing: .04em; }
+.hearth-perks tbody th { color: var(--text); font-weight: 500; }
+.hearth-perks td { color: var(--muted); }
+.hearth-perks .hearth-yes { color: var(--text); }
+
+.hearth-redeem { display: grid; gap: 6px; }
+.hearth-label { margin: 0; color: var(--muted); font-size: 13px; }
+.hearth-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hearth-row .input { flex: 1 1 160px; min-width: 0; }
+.hearth-row select.input { flex: 0 0 auto; }
+.hearth-row .hearth-count { flex: 0 0 72px; }
+.hearth-redeem input { font-family: var(--mono); letter-spacing: .04em; }
+
+.hearth-admin { display: grid; gap: 8px; }
+.hearth-codes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.hearth-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: var(--raise); }
+.hearth-code code { font-family: var(--mono); font-size: 13px; color: var(--text); user-select: all; }
+.hearth-meta { color: var(--faint); font-size: 12px; margin-right: auto; }
+.hearth-code.is-redeemed code, .hearth-code.is-revoked code { color: var(--faint); }
+.hearth-recent { max-height: 220px; overflow: auto; }
+.hearth-plain { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .hearth-status .hearth-flame { transition: none; } }

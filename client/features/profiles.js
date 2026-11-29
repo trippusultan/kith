@@ -222,7 +222,9 @@ export function install(app) {
     const st = statusOf(app.state.presences, user.id);
     const dot = h('span', { class: 'dot dot-' + st, role: 'img', 'aria-label': PRESENCE[st] || st, title: PRESENCE[st] || st });
 
-    const nameEl = h(modal ? 'h2' : 'div', { class: 'pf-name', id: o.nameId }, name);
+    // a 'nameBadge' service (hearth) may add a badge after the name
+    let badge = null; try { badge = app.use('nameBadge')?.(user) ?? null; } catch (e) { console.error('[parley]', e); }
+    const nameEl = h(modal ? 'h2' : 'div', { class: 'pf-name', id: o.nameId }, name, badge);
     const sub = h('div', { class: 'pf-sub' }, h('span', { class: 'pf-user' }, '@' + user.username), p.pronouns && h('span', { class: 'pf-pron' }, p.pronouns));
     const status = p.status && h('p', { class: 'pf-status' }, p.status.emoji && h('span', { class: 'pf-emoji' }, p.status.emoji), p.status.text && h('span', null, p.status.text));
     const bio = p.bio && h('div', { class: 'pf-bio' }, modal && h('h3', { class: 'pf-label' }, 'About'), h('div', { class: 'pf-bio-text' }, bioNodes(p.bio)));

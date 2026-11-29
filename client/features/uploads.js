@@ -94,7 +94,9 @@ export function install(app) {
     const ch = app.state.channelId;
     if (!ch || uploading || !files.length) return;
     if (channelId !== ch) { release(); channelId = ch; }
-    const { accepted, problems } = admit(items.length, files);
+    // a 'limit' service (hearth) may raise the size cap for this user
+    const raised = Number(app.use('limit')?.('uploadBytes', MAX_BYTES));
+    const { accepted, problems } = admit(items.length, files, { maxBytes: raised > MAX_BYTES ? raised : MAX_BYTES });
     for (const f of accepted) items.push({ file: f, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null, att: null });
     if (problems.length) app.toast(problems[0]);
     render();

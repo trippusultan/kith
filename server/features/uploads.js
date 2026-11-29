@@ -301,7 +301,10 @@ export function setup(api) {
   const { db, hooks, helpers, HttpError } = api;
   const dir = uploadsDir(api.dataDir);
   const tooBig = () => new HttpError(413, 'payload_too_large', 'File or upload is too large.', { connection: 'close' });
-  const quota = Number(api.config?.quotaBytes) > 0 ? Number(api.config.quotaBytes) : QUOTA_BYTES;
+  const baseQuota = Number(api.config?.quotaBytes) > 0 ? Number(api.config.quotaBytes) : QUOTA_BYTES;
+  // per-user limits: a feature (hearth) may raise them through hooks.limits
+  const quotaOf = (user) => helpers.limitFor(user, 'uploadQuota', baseQuota);
+  const maxFileOf = (user) => helpers.limitFor(user, 'uploadBytes', MAX_FILE);
   const stored = db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM attachments WHERE uploader_id = ?');
   const quotaFull = (opts) => new HttpError(413, 'quota_exceeded', 'You have used up your attachment storage. Delete some messages with files first.', opts);
   const invalid = () => new HttpError(400, 'invalid_attachments', 'Attachments must be up to 4 of your own unused uploads in this channel.');
@@ -316,6 +319,7 @@ export function setup(api) {
       fs.mkdirSync(dir, { recursive: true });
       // what is left of the quota caps the body (64 KB of slack for the multipart framing), so a body that cannot fit is
       // refused before it is written; readMultipart drains it first, so the browser sees the 413 and not a reset
+      const quota = quotaOf(user);
       const room = quota - stored.get(user.id).n + 65536;
       const maxTotal = Math.min(MAX_BODY, room);
       const over = maxTotal < MAX_BODY ? () => quotaFull({ connection: 'close' }) : tooBig;
@@ -365,7 +369,8 @@ export function setup(api) {
       if (channel.type === 'voice') throw new HttpError(400, 'not_text_channel', 'Voice channels have no text messages.');
       const size = body?.size;
       if (!Number.isSafeInteger(size) || size < 1 || typeof body?.filename !== 'string') throw new HttpError(400, 'invalid_request', '"filename" and a whole-number "size" are required.');
-      if (size > MAX_FILE) throw tooBig();
+      if (size > maxFileOf(user)) throw tooBig();
+      const quota = quotaOf(user);
       prune();
       const mine = [...inflight.values()].filter((u) => u.user === user.id);
       if (mine.length >= 2 * MAX_FILES) throw new HttpError(429, 'too_many_uploads', 'Finish or wait out your other uploads first.');
@@ -421,7 +426,7 @@ export function setup(api) {
 
       // the last piece: the file becomes a pending attachment, as a multipart upload would
       inflight.delete(params.id);
-      if (stored.get(user.id).n + u.size > quota) { rmQuiet(tmp); throw quotaFull(); }
+      if (stored.get(user.id).n + u.size > quotaOf(user)) { rmQuiet(tmp); throw quotaFull(); }
       const row = { id: params.id, filename: u.filename, content_type: sniff(u.head ?? Buffer.alloc(0)), size: u.size };
       commitFiles(dir, [{ id: row.id, tmp }]);
       try { insert.run(row.id, user.id, u.channel, row.filename, row.content_type, row.size, new Date().toISOString()); } catch (err) { rmQuiet(path.join(dir, row.id)); throw err; }

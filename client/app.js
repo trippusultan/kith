@@ -155,6 +155,8 @@ function nameEl(user, cls, guild) {
   const el = h('span', { class: cls, 'data-user-id': user.id }, hooks.displayName(user, { guild }));
   const color = hooks.nameColor(user, guild);
   if (color) el.style.color = color;
+  const badge = safe(() => hooks.use('nameBadge')?.(user)); // e.g. hearth's member mark
+  if (badge) el.append(badge);
   return el;
 }
 
@@ -1412,9 +1414,15 @@ function shortTime(iso) {
 
 /* ---------- editing and deleting ---------- */
 
+// A per-user limit: the base, or what a 'limit' service (hearth) raises it to.
+function limitOf(key, base) {
+  const v = safe(() => hooks.use('limit')?.(key, base));
+  return Number.isFinite(v) && v > base ? v : base;
+}
+
 function editBox(m) {
   const ta = h('textarea', {
-    class: 'edit-input', rows: '2', maxlength: '2000', 'aria-label': 'Edit message',
+    class: 'edit-input', rows: '2', maxlength: String(limitOf('messageLength', 2000)), 'aria-label': 'Edit message',
     oninput: (e) => { s.editing.draft = e.target.value; s.editing.dirty = true; },
     onkeydown: (e) => {
       if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }

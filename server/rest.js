@@ -23,6 +23,7 @@ export function createHooks() {
     channelTypes: {}, // type -> { text: boolean } for feature channel types; text false means no message routes
     channelVisible: [], // fn(userId, channel) -> false hides a guild channel from that member
     loginChecks: [], // async fn({ user, body }) after the password matched, before a session exists; may throw
+    limits: [], // fn(user, key) -> number or undefined: raises a per-user limit; helpers.limitFor takes the largest
   };
 }
 
@@ -189,9 +190,16 @@ export function createRestHandler({ store, auth, bus, hooks = createHooks(), tru
     const channel = message && store.getChannel(message.channel_id);
     if (channel) dispatch('MESSAGE_UPDATE', message, audienceFor(channel));
   };
-  const checkContent = (draft) => {
-    if (draft.content.length > 2000 || (draft.content === '' && !draft.allowEmpty)) {
-      throw new HttpError(400, 'invalid_content', 'Content must be 1 to 2000 characters.');
+  // The base value, or the largest finite number a limits hook returns for this user (a throwing hook is skipped).
+  const limitFor = (user, key, base) => {
+    let n = base;
+    if (user) eachHook(hooks.limits, (fn) => { const v = fn(user, key); if (Number.isFinite(v) && v > n) n = v; });
+    return n;
+  };
+  const checkContent = (draft, user) => {
+    const max = limitFor(user, 'messageLength', 2000);
+    if (draft.content.length > max || (draft.content === '' && !draft.allowEmpty)) {
+      throw new HttpError(400, 'invalid_content', `Content must be 1 to ${max} characters.`);
     }
   };
   // The one way a message is created: core POST, webhooks, crossposts, system messages and bot replies all come here.
@@ -200,7 +208,7 @@ export function createRestHandler({ store, auth, bus, hooks = createHooks(), tru
     const raw = content ?? body.content;
     const draft = { content: typeof raw === 'string' ? raw.trim() : '', allowEmpty };
     if (validate) for (const hook of hooks.validateMessage) hook({ user, channel, guild, body, draft });
-    checkContent(draft);
+    checkContent(draft, user);
     const message = store.createMessage({ channelId: channel.id, authorId: user.id, content: draft.content });
     if (!message) throw notFound();
     eachHook(hooks.afterMessageCreate, (hook) => hook({ message, user, channel, guild, body }));
@@ -210,7 +218,7 @@ export function createRestHandler({ store, auth, bus, hooks = createHooks(), tru
   };
   const helpers = {
     dispatch, text, guildFor, channelFor, messageIn, can, requirePerm, audienceFor, decorate,
-    getMessage, dispatchMessageUpdate, readJson, canView, listChannelsFor, postMessage,
+    getMessage, dispatchMessageUpdate, readJson, canView, listChannelsFor, postMessage, limitFor,
     isConnected: () => false, // index.js replaces this once the gateway exists
   };
 
@@ -291,7 +299,7 @@ export function createRestHandler({ store, auth, bus, hooks = createHooks(), tru
       if (existing.author.id !== user.id) throw new HttpError(403, 'forbidden', 'Only the author can edit a message.');
       // edits never run validateMessage (it would re-claim attachments etc.), so an edit cannot empty a message.
       const draft = { content: typeof body.content === 'string' ? body.content.trim() : '', allowEmpty: false };
-      checkContent(draft);
+      checkContent(draft, user);
       const message = store.updateMessage(existing.id, draft.content);
       if (!message) throw notFound();
       eachHook(hooks.afterMessageUpdate, (hook) => hook({ message, user, channel, guild }));
