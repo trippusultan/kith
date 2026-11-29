@@ -14,6 +14,7 @@ Demo: [kith.web.app](https://kith.web.app). Its server runs on a free host that 
 - Accounts with two-factor sign-in (TOTP and backup codes), profiles, friends and blocking.
 - An inbox with your recent mentions and the messages you saved, private notes on people, and a status line on voice channels.
 - Voice and video calls in DMs and group DMs, with ringing and screen sharing.
+- Scheduled messages: write now, send later, in any channel or DM. Until then only you can see them.
 - Webhooks, and bots with slash commands. `examples/echo-bot.mjs` is a working bot.
 - Three themes, keyboard shortcuts and a quick switcher. On phones you can slide to open the channel list or to reply, with a haptic tick.
 - Hearth, an optional membership: 4,000-character messages, 200 MB files and 1 GB of storage, custom emoji from any of your spaces in every chat, and a mark beside your name. There are no payments. Admins of a server make codes and hand them out.

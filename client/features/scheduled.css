@@ -1,0 +1,22 @@
+.sch-list { display: grid; gap: 10px; }
+.sch-item { padding: 12px 14px; background: var(--raise); border-radius: 10px; }
+.sch-item.failed { box-shadow: inset 3px 0 0 var(--rose); }
+.sch-where { font: 600 12px/1.4 var(--sans); color: var(--honey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sch-when { margin-top: 2px; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.sch-text { margin-top: 4px; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.sch-failed { margin: 6px 0 0; font-size: 13px; color: var(--rose); }
+.sch-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sch-buttons .btn { padding: 4px 11px; font-size: 13px; }
+.sch-empty { color: var(--muted); }
+
+.sch-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--raise); color: var(--muted); font: 13px/1.4 var(--sans); cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.sch-chip[hidden] { display: none; }
+.sch-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sch-chip .icon { width: 15px; height: 15px; flex: none; color: var(--honey); }
+.sch-chip:hover, .sch-chip:focus-visible { background: var(--raise-2); color: var(--text); border-color: var(--accent); }
+.sch-chip.failed { color: var(--rose); }
+.sch-chip.failed .icon { color: currentColor; }

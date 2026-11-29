@@ -6,7 +6,7 @@ const pair = (v, d) => (Array.isArray(v) && v.length === 2 && v[0] > 0 && v[1] >
 // Which specific bucket a route uses: [name, key owner] or null.
 function specific(method, pattern) {
   if (method !== 'POST') return null;
-  if (pattern === '/api/channels/:id/messages') return ['messages', 'user'];
+  if (pattern === '/api/channels/:id/messages' || pattern === '/api/users/@me/scheduled/:id/send') return ['messages', 'user'];
   if (pattern === '/api/channels/:id/attachments' || pattern === '/api/channels/:id/attachments/chunked') return ['uploads', 'user'];
   if (pattern === '/api/auth/login') return ['login', 'ip'];
   if (pattern === '/api/auth/register') return ['register', 'ip'];

@@ -149,7 +149,8 @@ function fieldInput(f, id) {
   } else {
     const code = f.variant === 'code';
     el = h('input', {
-      id, name: f.name, type: type === 'password' ? 'password' : 'text', maxlength: f.maxlength, placeholder: f.placeholder, readonly: f.readonly,
+      id, name: f.name, type: type === 'password' || type === 'datetime-local' ? type : 'text', maxlength: f.maxlength, placeholder: f.placeholder, readonly: f.readonly,
+      min: f.min, max: f.max, required: f.required,
       autocomplete: f.autocomplete || (code ? 'one-time-code' : 'off'), inputmode: f.inputmode || (code ? 'numeric' : null),
       class: code ? 'input-code' : null, autocapitalize: 'off', spellcheck: 'false',
     });
@@ -160,7 +161,8 @@ function fieldInput(f, id) {
 
 /**
  * dialog({ title, text, fields, submitLabel, cancelLabel, danger, lead, content, onSubmit }) -> Promise of { [field.name]: value } or null.
- * fields: [{ name, label, type: 'text'|'textarea'|'select'|'checkbox'|'password'|'choice', value, options, placeholder, maxlength, readonly,
+ * fields: [{ name, label, type: 'text'|'textarea'|'select'|'checkbox'|'password'|'datetime-local'|'choice', value, options, placeholder, maxlength, readonly,
+ *   min, max, required (text-like inputs),
  *   hint, section, autocomplete, inputmode, variant: 'code', style: 'cards'|'segments'|'rows' (choice) }].
  *   A field's `section` starts a ruled section heading where it changes; `hint` is a line under the field, tied to it for screen readers.
  *   choice options: { value, label, hint, preview } (preview: a node drawn in the option).
