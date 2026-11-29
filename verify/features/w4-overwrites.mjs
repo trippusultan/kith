@@ -158,6 +158,17 @@ try {
   assert.equal(await see(dave, secret.id), 200, 'public again');
   assert.equal(count('SELECT COUNT(*) AS n FROM channel_overwrites WHERE channel_id = ? AND target_id = ?', secret.id, g.id), 0);
 
+  // ---- removing a channel's last overwrite gives it back too ----
+  const nook = await w.channel(alice, g.id, 'nook');
+  assert.equal((await put(alice, nook.id, dave.id, { type: 'member', allow: [], deny: ['view_channel'] })).status, 200);
+  assert.ok(w.seen((p) => p.t === 'CHANNEL_DELETE' && p.d.id === nook.id).some((p) => sameIds(p.user_ids || [], [dave.id])), 'dave loses the nook');
+  assert.equal((await call('DELETE', `/api/channels/${nook.id}/overwrites/${dave.id}`, { token: alice.token })).status, 204);
+  const back = w.seen((p) => p.t === 'CHANNEL_CREATE' && p.d.id === nook.id).pop();
+  assert.ok(back && sameIds(back.user_ids || [], [dave.id]), 'with no overwrite left, dave gets CHANNEL_CREATE for it');
+  assert.equal(await see(dave, nook.id), 200);
+  assert.equal((await put(alice, nook.id, dave.id, { type: 'member', allow: [], deny: ['view_channel'] })).status, 200);
+  assert.ok(w.seen((p) => p.t === 'CHANNEL_DELETE' && p.d.id === nook.id).filter((p) => sameIds(p.user_ids || [], [dave.id])).length === 2, 'and loses it again on a new deny');
+
   // ---- cascade ----
   assert.ok(count('SELECT COUNT(*) AS n FROM channel_overwrites WHERE channel_id = ?', lab.id) > 0);
   assert.equal((await call('DELETE', `/api/channels/${lab.id}`, { token: alice.token })).status, 204);

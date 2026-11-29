@@ -1,0 +1,29 @@
+/* message tags (3.21): yours alone, under the message and in the Tags panel */
+.tg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tg-tag {
+  max-width: 100%; padding: 1px 8px; border: 0; border-radius: 6px; background: var(--raise-2); color: var(--muted);
+  font: 500 12px/1.5 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s;
+}
+.tg-tag:hover { color: var(--text); }
+.tg-tag:focus-visible, .tg-chip:focus-visible { outline: 2px solid var(--honey); outline-offset: 1px; }
+
+.tg-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tg-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); font: 13px/1.4 var(--sans); cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.tg-chip:hover { color: var(--text); background: var(--raise); }
+.tg-chip[aria-pressed="true"] { background: var(--raise-2); color: var(--text); border-color: var(--accent); }
+.tg-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-chip-count { font-variant-numeric: tabular-nums; color: var(--faint); }
+.tg-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.tg-tools .btn, .tg-buttons .btn { padding: 4px 11px; font-size: 13px; }
+
+.tg-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tg-item { padding: 12px 14px; background: var(--raise); border-radius: 10px; }
+.tg-where { font: 600 12px/1.4 var(--sans); color: var(--honey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-meta { margin-top: 2px; font-size: 13px; color: var(--faint); }
+.tg-meta strong { color: var(--muted); font-weight: 600; }
+.tg-text { margin-top: 4px; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.tg-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.tg-empty { color: var(--muted); }

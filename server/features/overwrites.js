@@ -105,6 +105,11 @@ export function setup(api) {
     const old = snaps.get(guildId) ?? new Map();
     const next = snapshot(guildId);
     if (!announce) return;
+    // a channel whose last overwrite went is no longer in the snapshot, but its viewers may have changed all the same
+    for (const id of old.keys()) {
+      const c = next.has(id) ? null : store.getChannel(id);
+      if (c && c.guild_id === guildId) next.set(id, viewers(c)); // compared below, then forgotten with the snapshot
+    }
     for (const [id, now] of next) {
       const was = old.get(id);
       if (!was) continue;
