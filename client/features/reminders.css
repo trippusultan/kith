@@ -1,0 +1,29 @@
+.rm-list { display: grid; gap: 10px; }
+.rm-item { padding: 12px 14px; background: var(--raise); border-radius: 10px; }
+.rm-item.due { box-shadow: inset 3px 0 0 var(--honey); }
+.rm-where { font: 600 12px/1.4 var(--sans); color: var(--honey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-meta { margin-top: 2px; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.rm-meta strong { color: var(--muted); font-weight: 600; }
+.rm-due { color: var(--honey); font-weight: 600; }
+.rm-text { margin-top: 4px; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.rm-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.rm-buttons .btn { padding: 4px 11px; font-size: 13px; }
+.rm-empty { color: var(--muted); }
+
+.rm-card {
+  position: fixed; right: 18px; bottom: 84px; z-index: 45; display: grid; grid-template-columns: auto 1fr auto; gap: 10px 12px; align-items: center;
+  width: min(340px, calc(100vw - 36px)); padding: 14px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line);
+  box-shadow: 0 14px 36px var(--shade); animation: rm-in .25s cubic-bezier(.2, .8, .2, 1);
+}
+.rm-card-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--honey); color: var(--ground); }
+.rm-card-icon .icon { width: 18px; height: 18px; }
+.rm-card-text { display: grid; min-width: 0; }
+.rm-card-text strong { font: 600 15px/1.3 var(--sans); color: var(--text); }
+.rm-card-text span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-card-close { align-self: start; }
+.rm-card-msg { grid-column: 1 / -1; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 6em; overflow: hidden; color: var(--text); }
+.rm-card-buttons { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-card-buttons .btn { padding: 5px 12px; font-size: 13px; }
+@keyframes rm-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .rm-card { animation: none; } }
+@media (max-width: 640px) { .rm-card { top: 12px; bottom: auto; right: 12px; left: 12px; width: auto; } }
