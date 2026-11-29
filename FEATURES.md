@@ -94,9 +94,9 @@ Permission names: `manage_guild`, `manage_channels`, `manage_messages`, `manage_
 
 ### 3.2 `voice`: voice channels
 - In-memory voice state; a user is in at most one voice channel. Voice state = `{ guild_id, channel_id, user_id, muted, deafened }`.
-- op 4 `VOICE_STATE_UPDATE` `d = { channel_id, muted, deafened }`: `channel_id` a voice channel the caller can access joins or moves; `null` leaves. Otherwise 400 `invalid_channel` (unknown, not voice, or no access → 400). Dispatches `VOICE_STATE_UPDATE` to the guild with the state (`channel_id null` on leave). Changing only mute/deafen dispatches too.
+- op 4 `VOICE_STATE_UPDATE` `d = { channel_id, muted, deafened }`: `channel_id` a voice channel the caller can access joins or moves (or, since 3.18.4, a DM or group DM the caller is in); `null` leaves. Otherwise 400 `invalid_channel` (unknown, not voice or DM, or no access → 400). Dispatches `VOICE_STATE_UPDATE` to the guild with the state (`channel_id null` on leave). Changing only mute/deafen dispatches too.
 - op 5 `VOICE_SIGNAL` `d = { to_user_id, channel_id, signal }` where `signal` is an object (`{ type: 'offer'|'answer'|'candidate', sdp?, candidate? }`, JSON under 16 KB, else 400 `invalid_signal`); both users must currently be in `channel_id`, else 400 `not_in_channel`. Dispatches `VOICE_SIGNAL` to `user_ids: [to_user_id]` with `d = { from_user_id, channel_id, signal }`.
-- `onDisconnect` leaves voice (dispatching the leave). `ready` → `{ voice_states: [...] }` for the caller's guilds. `GET /api/voice/config` → `{ ice_servers }` from `config.iceServers` (default `[]`: no third-party servers).
+- `onDisconnect` leaves voice (dispatching the leave). Anyone sent a `CHANNEL_DELETE` for the channel they are in (losing sight of a voice channel, or taken out of a group DM) leaves it too. `ready` → `{ voice_states: [...] }` for the caller's guilds. `GET /api/voice/config` → `{ ice_servers }` from `config.iceServers` (default `[]`: no third-party servers).
 - Client: voice channels render with a speaker icon and their participants beneath (speaking ring from an `AnalyserNode` level); clicking joins: `getUserMedia({ audio: true })`, then a WebRTC mesh: the joining user sends an offer to each participant already there; others answer; ICE candidates relayed with op 5. Remote audio via hidden `<audio autoplay>`. A voice bar at the bottom of the side column shows the channel and Mute, Deafen, Leave. Leaving closes every peer connection and stops the tracks. Clear error toast when the microphone is unavailable or denied.
 - Core already lets `manage_channels` holders create `type: 'voice'` channels. The feature calls `provide('channelTypes', () => ['text', 'voice'])`; the core create-channel dialog shows a Text/Voice choice whenever `use('channelTypes')` exists and sends the chosen `type`.
 
@@ -410,6 +410,34 @@ Kith's own membership. No payments: admins of the server, named in config `heart
 - READY gains `hearth` (the page shape); each guild entry gains `hearth_member_ids`; message authors who are members carry `author.hearth = true`.
 - Emoji: a member's message may hold `<:name:id>` tokens. When it is sent or edited, each token whose emoji exists under that name in a space the author belongs to is stored, and messages are decorated with `hearth_emojis: [{ id, name, url }]`. Stored emoji stay after the membership ends; tokens from non-members, unknown emoji or spaces the author is not in are kept as text, and the client shows them as `:name:`. The client's send transform writes `:name:` as a token only for a member, only outside code, and only when the space the message goes to has no emoji of that name.
 - Client: user menu "Hearth" opens a page with the status, a perks table (everyone and Hearth), a redeem field and, for admins, "Make codes" (30, 90 or 365 days, 1–20 at a time, with Copy), "Give Hearth to someone" and the recent codes with Revoke.
+
+## 3.18 Personal tools (revision 7)
+
+Picked from a comparison with what big chat apps offer that Kith lacked; shop, game, paid and large-server tools were left out.
+
+### 3.18.1 `notes` private notes
+- Table `user_notes(owner_id → users CASCADE, target_id → users CASCADE, note, updated_at, PK(owner_id, target_id))`.
+- `GET /api/users/@me/notes` → `{ [userId]: note }`; `GET /api/users/@me/notes/:id` → `{ user_id, note }` (`''` when none); `PUT /api/users/@me/notes/:id` `{ note }` (string ≤ 256, trimmed; empty deletes; else 400 `invalid_note`; unknown user 404) → `{ user_id, note }` and `NOTE_UPDATE` `{ user_id, note }` to the author's own sessions only.
+- READY gains `notes` (the caller's own map). A note never appears in profiles, member lists or anyone else's payloads.
+- Client: other people's profile cards and profiles show a "note" box (placeholder "Only you can see this") that saves 0.7 s after typing stops and on blur; the core profile view asks for it through the `profileNote` service `(user, { modal }) → node`.
+
+### 3.18.2 `inbox` saved messages and mentions
+- Table `saved_messages(user_id → users CASCADE, message_id → messages CASCADE, saved_at, PK)`, at most 500 per person (400 `limit_reached`). `PUT /api/users/@me/saved/:channelId/:messageId` (the caller must see the channel and the message must be in it, else 404) → 204; `DELETE /api/users/@me/saved/:messageId` → 204; both dispatch `SAVED_UPDATE` `{ message_id, saved }` to the caller only when something changed. `GET /api/users/@me/saved` → decorated messages, most recently saved first. READY gains `saved_ids`.
+- `GET /api/users/@me/mentions?before=&limit=` (limit 1–50, default 25) → `{ messages, next }`: messages in the caller's spaces, not their own, that mention them by name, mention one of their roles, or carry a valid `@everyone`/`@here` (`mention_everyone` from 3.15.12), newest first. Up to 500 candidates are scanned per page; `next` is the id to pass as `before` for the following page, or null. `DELETE /api/users/@me/mentions/:messageId` (table `inbox_dismissed`) clears one from the list; a message the caller cannot see answers 404.
+- Saved messages and mentions are checked against what the caller can see at read time: a channel made private, a space left or a deleted message drops out (and comes back with access, except deletion).
+- Client: a Save / Remove from saved action on messages; a header button "Inbox" opening a panel with Mentions and Saved tabs, each entry showing where it was, the author, the time, the text, Jump, and Clear (mentions) or Remove (saved); "Older mentions" pages back.
+
+### 3.18.3 `voice` channel status (extends 3.2)
+- `PUT /api/channels/:id/voice-status` `{ status }` (string ≤ 100 or null; trimmed; empty or null clears; else 400 `invalid_status`) on a guild voice channel (else 400 `invalid_channel`), by someone in the channel or anyone with `manage_channels` (else 403); a status needs someone in the channel (400 `channel_empty`). → `{ channel_id, status }` and `VOICE_STATUS_UPDATE` `{ guild_id, channel_id, status }` to the guild (channel-filtered).
+- Statuses live in memory and clear (with the event, `status: null`) when the channel empties. READY gains `voice_statuses` for channels the caller can see.
+- Client: the status shows under the channel name in the channel list; the channel menu has "Set channel status" for those allowed.
+
+### 3.18.4 `voice` calls in DMs (extends 3.2)
+- op 4 also takes a DM or group DM the caller is in; its voice state has `guild_id: null` and `VOICE_STATE_UPDATE` goes to that DM's people only. In a one-to-one DM, either side having blocked the other gives 403 `blocked`. Moving from a DM call to anywhere else tells the DM the caller left.
+- A call exists while anyone is in it. The first one in starts it and rings everyone else in the DM; joining stops your own ringing; ringing stops on its own after `config.voice.ringSeconds` (default 30, 1–120). `CALL_UPDATE` `{ channel_id, active, ringing: [userIds] }` goes to the DM's people whenever that changes; `active: false` when the last one leaves or disconnects.
+- `POST /api/channels/:id/call/decline` → 204 (stops your ringing; the call goes on). `POST /api/channels/:id/call/ring` `{ user_ids? }` (default: everyone in the DM not in the call) → `{ channel_id, active, ringing }`, only for someone in the call (else 403), and not across a block in a one-to-one DM (403 `blocked`). Both: not a DM 400 `invalid_channel`, no call 404 `no_call`, not in the DM 404.
+- Someone taken out of (or leaving) a group DM leaves its call and stops being rung; their client ends the call on the `CHANNEL_DELETE`. Someone added to a group DM during a call is sent its voice states and `CALL_UPDATE`, so they can join it. READY gains `calls` for the caller's DMs, and `voice_states` includes theirs.
+- Client: a Call button in a DM's header; while a call is on, a header chip "In call: …" with Join; a ring card ("alice is calling you", Decline, Join, a soft two-tone beep) wherever you are in the app, at the top of the screen on phones. DM calls are voice only: the voice bar names the DM and hides camera and screen share.
 
 ## 4. Verification layout
 - Each feature's unit tests: `test/features/<name>/**/*.test.js`.

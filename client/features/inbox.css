@@ -1,0 +1,16 @@
+.ib-tabs { display: flex; gap: 4px; margin-bottom: 12px; padding: 3px; background: var(--raise); border-radius: 10px; }
+.ib-tab { flex: 1; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 600 13px/1.3 var(--sans); cursor: pointer; transition: background .2s, color .2s; }
+.ib-tab:hover { color: var(--text); }
+.ib-tab[aria-selected="true"] { background: var(--ground); color: var(--text); }
+.ib-tab:focus-visible { outline: 2px solid var(--honey); outline-offset: 1px; }
+
+.ib-list { display: grid; gap: 10px; }
+.ib-item { padding: 12px 14px; background: var(--raise); border-radius: 10px; }
+.ib-where { font: 600 12px/1.4 var(--sans); color: var(--honey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-meta { margin-top: 2px; font-size: 13px; color: var(--faint); }
+.ib-meta strong { color: var(--muted); font-weight: 600; }
+.ib-text { margin-top: 4px; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.ib-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.ib-buttons .btn, .ib-more { padding: 4px 11px; font-size: 13px; }
+.ib-more { margin-top: 12px; width: 100%; }
+.ib-empty { color: var(--muted); }

@@ -1,0 +1,11 @@
+.nt { margin-top: 10px; }
+.nt-label { display: flex; justify-content: space-between; gap: 8px; }
+.nt-status { color: var(--faint); text-transform: none; }
+.nt-box {
+  display: block; width: 100%; box-sizing: border-box; min-height: 2.6em; max-height: 8em; resize: vertical;
+  padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: var(--recess); color: var(--text);
+  font: 13px/1.45 var(--sans); transition: border-color .2s;
+}
+.nt-box::placeholder { color: var(--faint); }
+.nt-box:hover { border-color: var(--line); }
+.nt-box:focus { outline: none; border-color: var(--honey); }

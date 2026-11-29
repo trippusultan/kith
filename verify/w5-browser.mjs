@@ -16,11 +16,11 @@ const { chromium } = createRequire(path.join(pwDir, 'package.json'))('playwright
 export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1280, height: 800 };
 
-export async function start(options = {}) { // options go to createApp (e.g. config), after the temp files
+export async function start({ browserArgs = [], ...options } = {}) { // options go to createApp (e.g. config), after the temp files; browserArgs to Chrome
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'parley-w5-'));
   const app = createApp({ dbFile: path.join(dir, 'w5.db'), dataDir: path.join(dir, 'data'), ...options });
   const base = await listen(app.server);
-  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-swiftshader', ...browserArgs] });
   const errors = [];
   return {
     base, call: client(base), errors,

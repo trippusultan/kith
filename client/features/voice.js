@@ -382,6 +382,15 @@ export function install(app) {
   };
 
   const participants = (channelId) => [...states.values()].filter((s) => s.channel_id === channelId);
+  const statuses = new Map(); // voice channel id -> what's happening there (FEATURES.md 3.18.3)
+  const canSetStatus = (channel, guild) => channel?.type === 'voice' && !!guild
+    && (states.get(me())?.channel_id === channel.id || (participants(channel.id).length > 0 && app.can('manage_channels', guild)));
+  const editStatus = (channel) => app.dialog({
+    kicker: 'voice · ' + channel.name, tile: 'edit', title: 'Channel status', submitLabel: 'Save',
+    text: 'A line under the channel saying what is going on. It clears when everyone leaves.',
+    fields: [{ name: 'status', label: 'Status', value: statuses.get(channel.id) ?? '', maxlength: 100, hint: 'Leave it empty to clear it.' }],
+    onSubmit: async ({ status }) => { await app.request('PUT', `/api/channels/${encodeURIComponent(channel.id)}/voice-status`, { status: status ?? '' }); },
+  });
 
   function renderVoiceChannel(channel, ctx = {}) {
     const here = session?.channelId === channel.id;
@@ -393,6 +402,7 @@ export function install(app) {
         'aria-label': `${channel.name}, ${kind} channel${here ? ', connected' : ''}${list.length ? `, ${list.length} in channel` : ''}`,
         onclick: () => { if (!here) joinChannel(channel); ctx.select?.(); }, // joining also opens the channel's view
       }, app.icon(channel.type === 'stage' ? 'stage' : 'speaker'), h('span', { class: 'chan-name' }, channel.name)),
+      statuses.has(channel.id) && h('p', { class: 'voice-topic', title: statuses.get(channel.id) }, statuses.get(channel.id)),
       list.length > 0 && h('ul', { class: 'voice-members', 'aria-label': `In ${channel.name}` },
         list.map((s) => {
           const user = userOf(channel.guild_id, s.user_id);
@@ -418,7 +428,83 @@ export function install(app) {
         })));
   }
 
+  /* ---------- calls in DMs (FEATURES.md 3.18.4) ---------- */
+  const calls = new Map(); // dm channel id -> Set of user ids being rung; present while the call is on
+  const titleOf = (channel) => { try { return app.channelTitle(channel) || 'Direct message'; } catch { return 'Direct message'; } };
+  const personIn = (channel, userId) => {
+    const u = channel?.recipients?.find?.((r) => r.id === userId);
+    if (!u) return 'Someone';
+    try { return app.displayName(u, { channel }) || u.username; } catch { return u.username; }
+  };
+  const applyCall = (d) => {
+    if (!d || typeof d.channel_id !== 'string') return;
+    if (d.active) calls.set(d.channel_id, new Set(Array.isArray(d.ringing) ? d.ringing : [])); else calls.delete(d.channel_id);
+  };
+  const callOf = (channelId) => participants(channelId);
+
+  app.addIcon('phone', 'M6.5 3.5l3 3-2 2.5a12 12 0 0 0 7.5 7.5l2.5-2 3 3-2 3C11 20 4 13 3.5 5.5z');
+  app.addHeaderAction({
+    id: 'call', icon: 'phone', label: 'Call',
+    when: (channel) => channel?.type === 'dm' && session?.channelId !== channel.id,
+    run: (channel) => joinChannel(channel),
+  });
+  app.addHeaderDecorator((channel, guild, header) => {
+    if (channel?.type !== 'dm' || !calls.has(channel.id)) return;
+    const people = callOf(channel.id);
+    const mine = session?.channelId === channel.id;
+    const names = people.map((p) => (p.user_id === me() ? 'you' : personIn(channel, p.user_id)));
+    header.append(h('span', { class: 'call-chip' + (mine ? ' on' : ''), role: 'status' },
+      app.icon('phone'), h('span', null, names.length ? 'In call: ' + names.join(', ') : 'Calling'),
+      !mine && h('button', { class: 'btn call-chip-join', type: 'button', onclick: () => joinChannel(channel) }, 'Join')));
+  });
+
+  // The ring card shows for any call ringing you that you are not in, wherever you are in the app.
+  let ringCard = null; let ringFor = null; let ringTone = null;
+  const tone = {
+    start() {
+      if (this.timer) return;
+      const beep = () => {
+        try {
+          this.ctx ??= new AudioContext();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          const t = this.ctx.currentTime;
+          for (const [at, hz] of [[0, 660], [0.18, 880]]) {
+            const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+            o.frequency.value = hz; g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(0.08, t + at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.16);
+            o.connect(g).connect(this.ctx.destination); o.start(t + at); o.stop(t + at + 0.18);
+          }
+        } catch { /* no audio: the card still shows */ }
+      };
+      beep();
+      this.timer = setInterval(beep, 2200);
+    },
+    stop() { clearInterval(this.timer); this.timer = null; },
+  };
+  ringTone = tone;
+  const decline = (channelId) => app.request('POST', `/api/channels/${encodeURIComponent(channelId)}/call/decline`).catch(() => {});
+  function syncRing() {
+    let target = null;
+    for (const [id, ringing] of calls) if (ringing.has(me()) && session?.channelId !== id) { target = id; break; }
+    if (target === ringFor) return;
+    ringFor = target;
+    ringCard?.remove(); ringCard = null;
+    if (!target) { ringTone.stop(); return; }
+    const channel = app.state.channels.get(target);
+    const callers = callOf(target).map((p) => personIn(channel, p.user_id));
+    const who = channel && (channel.recipients?.length ?? 0) > 2 ? titleOf(channel) : (callers[0] ?? titleOf(channel));
+    ringCard = h('div', { class: 'call-ring', role: 'alertdialog', 'aria-label': 'Incoming call' },
+      h('span', { class: 'call-ring-icon' }, app.icon('phone')),
+      h('div', { class: 'call-ring-text' }, h('strong', null, who), h('span', null, (channel?.recipients?.length ?? 0) > 2 ? 'Group call' : 'is calling you')),
+      h('div', { class: 'call-ring-actions' },
+        h('button', { class: 'btn', type: 'button', onclick: () => { calls.get(target)?.delete(me()); syncRing(); decline(target); } }, 'Decline'),
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: () => { if (channel) { app.selectChannel(target); joinChannel(channel); } } }, 'Join')));
+    document.body.append(ringCard);
+    ringTone.start();
+  }
+  const callsChanged = () => { syncRing(); try { app.rerender('header'); } catch { /* shell not ready */ } };
+
   app.addChannelRenderer('voice', renderVoiceChannel);
+  app.addChannelMenuItem({ id: 'voice-status', label: 'Set channel status', when: (c, g) => canSetStatus(c, g), run: (c) => editStatus(c) });
   app.addChannelRenderer('stage', renderVoiceChannel);
   app.provide('channelTypes', () => ['text', 'voice']);
   app.addIcon('stage', 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6');
@@ -760,6 +846,7 @@ export function install(app) {
   function showBar() {
     bar?.remove();
     const channel = app.state.channels.get(session.channelId);
+    const inDm = channel?.type === 'dm';
     const mute = h('button', { class: 'voice-btn', type: 'button', onclick: () => toggle('muted') }, 'Mute');
     const deafen = h('button', { class: 'voice-btn', type: 'button', onclick: () => toggle('deafened') }, 'Deafen');
     const camera = h('button', { class: 'voice-btn', type: 'button', onclick: () => toggleCamera() }, 'Camera on');
@@ -801,7 +888,7 @@ export function install(app) {
       share.setAttribute('aria-pressed', String(!!session.screen));
       share.textContent = session.screen ? 'Stop sharing' : 'Share screen';
       for (const b of [camera, share]) { b.disabled = suppressed; b.title = suppressed ? 'Request to speak first' : ''; }
-      live.textContent = channel?.type === 'stage' ? (suppressed ? 'Stage: audience' : 'Stage: speaker') : 'Voice connected';
+      live.textContent = channel?.type === 'stage' ? (suppressed ? 'Stage: audience' : 'Stage: speaker') : inDm ? 'In a call' : 'Voice connected';
       syncExtras();
     };
     function toggle(which) {
@@ -814,9 +901,9 @@ export function install(app) {
     }
     barSync = sync;
     bar = h('div', { class: 'voice-bar', role: 'group', 'aria-label': 'Voice controls' },
-      h('div', { class: 'voice-status' }, live, h('span', { class: 'voice-where' }, channel?.name ?? ''), pttState),
+      h('div', { class: 'voice-status' }, live, h('span', { class: 'voice-where' }, inDm ? titleOf(channel) : channel?.name ?? ''), pttState),
       h('div', { class: 'voice-actions' }, mute, deafen),
-      h('div', { class: 'voice-actions' }, camera, share),
+      !inDm && h('div', { class: 'voice-actions' }, camera, share),
       extras,
       h('div', { class: 'voice-actions' }, settingsBtn, leaveBtn));
     sync();
@@ -1154,6 +1241,7 @@ export function install(app) {
     }
     refresh();
     scheduleViews();
+    if (s.guild_id === null || prev?.guild_id === null) callsChanged();
   }
 
   app.on('dispatch', (t, d) => {
@@ -1161,20 +1249,34 @@ export function install(app) {
     else if (t === 'VOICE_SIGNAL' && session && d && d.channel_id === session.channelId) session.mesh.handle(d.from_user_id, d.signal);
     else if (t === 'STAGE_INSTANCE_UPDATE') { if (applyStageInstance(stageInstances, d)) scheduleViews(); }
     else if (t === 'GUILD_CREATE') { for (const si of Array.isArray(d?.stage_instances) ? d.stage_instances : []) applyStageInstance(stageInstances, si); scheduleViews(); }
-    else if (t === 'CHANNEL_DELETE' && d) { if (stageInstances.delete(d.id)) scheduleViews(); }
+    else if (t === 'CHANNEL_DELETE' && d) {
+      statuses.delete(d.id);
+      if (stageInstances.delete(d.id)) scheduleViews();
+      if (session?.channelId === d.id) leave(false); // removed from the group, or lost sight of the channel: the server already dropped us
+      for (const [id, st] of states) if (st.channel_id === d.id) states.delete(id);
+      if (calls.delete(d.id)) callsChanged();
+      refresh();
+    }
+    else if (t === 'CALL_UPDATE') { applyCall(d); callsChanged(); }
+    else if (t === 'VOICE_STATUS_UPDATE' && d) { if (d.status) statuses.set(d.channel_id, d.status); else statuses.delete(d.channel_id); refresh(); }
   });
 
   app.on('ready', (d) => {
     if (!session) loadPrefs();
     states.clear();
     stageInstances.clear();
+    statuses.clear();
     for (const s of d?.voice_states ?? []) if (s && s.channel_id) states.set(s.user_id, s);
+    for (const vs of d?.voice_statuses ?? []) if (vs?.status) statuses.set(vs.channel_id, vs.status);
+    calls.clear();
+    for (const c of d?.calls ?? []) applyCall(c);
     for (const g of Array.isArray(d?.guilds) ? d.guilds : []) for (const si of Array.isArray(g?.stage_instances) ? g.stage_instances : []) applyStageInstance(stageInstances, si);
     if (session && !joining && !states.has(me())) { app.toast('You were disconnected from voice.'); leave(false); } else refresh();
     scheduleViews();
+    callsChanged();
   });
 
-  app.on('logout', () => { teardown(false); states.clear(); stageInstances.clear(); resetPrefs(); });
+  app.on('logout', () => { teardown(false); states.clear(); stageInstances.clear(); statuses.clear(); calls.clear(); syncRing(); resetPrefs(); });
 
   window.addEventListener('pagehide', () => {
     if (!session) return;

@@ -234,7 +234,10 @@ export function install(app) {
         ? h('a', { class: 'pf-link', href: url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'pf-link-label' }, l.label), h('span', { class: 'pf-host' }, hostOf(url)))
         : h('span', { class: 'pf-link' }, h('span', { class: 'pf-link-label' }, l.label)));
     })));
-    const body = h('div', { class: 'pf-body' }, nameEl, sub, status, bio, links, o.actions);
+    // a 'profileNote' service (notes) may add your private note about someone else
+    let note = null;
+    if (o.size !== 'preview' && user.id !== meId()) { try { note = app.use('profileNote')?.(user, { modal }) ?? null; } catch (e) { console.error('[parley]', e); } }
+    const body = h('div', { class: 'pf-body' }, nameEl, sub, status, bio, links, note, o.actions);
     const root = h('div', { class: 'pf-view pf-' + (o.size || 'card') },
       h('div', { class: 'pf-head' }, banner, h('div', { class: 'pf-avwrap' }, av, dot)), body);
     root.style.setProperty('--h', hue(user.id)); // the avatar's initials and the fallback banner share the person's hue
