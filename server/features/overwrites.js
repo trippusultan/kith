@@ -106,9 +106,10 @@ export function setup(api) {
     const next = snapshot(guildId);
     if (!announce) return;
     // a channel whose last overwrite went is no longer in the snapshot, but its viewers may have changed all the same
+    const bare = [];
     for (const id of old.keys()) {
       const c = next.has(id) ? null : store.getChannel(id);
-      if (c && c.guild_id === guildId) next.set(id, viewers(c)); // compared below, then forgotten with the snapshot
+      if (c && c.guild_id === guildId) { next.set(id, viewers(c)); bare.push(id); }
     }
     for (const [id, now] of next) {
       const was = old.get(id);
@@ -118,6 +119,7 @@ export function setup(api) {
       if (lost.length) dispatch('CHANNEL_DELETE', { id, guild_id: guildId }, { user_ids: lost });
       if (gained.length) dispatch('CHANNEL_CREATE', store.getChannel(id), { user_ids: gained });
     }
+    for (const id of bare) next.delete(id); // next is the stored snapshot: it keeps only overwritten channels
   }
   for (const { id } of q.guildsWith.all()) snapshot(id);
 
@@ -137,7 +139,8 @@ export function setup(api) {
         refresh(gid, false);
       } else if (p.t === 'GUILD_MEMBER_ADD') refresh(gid, false);
       else if (p.t === 'GUILD_DELETE') snaps.delete(p.d.id);
-      else if (p.t === 'CHANNEL_DELETE' && p.d.guild_id) snaps.get(p.d.guild_id)?.delete(p.d.id);
+      // refresh() also sends CHANNEL_DELETE to users who only lost sight of a channel: forget it only once it is really gone
+      else if (p.t === 'CHANNEL_DELETE' && p.d.guild_id && !store.getChannel(p.d.id)) snaps.get(p.d.guild_id)?.delete(p.d.id);
     } catch (err) { console.error('parley overwrites error:', err && err.message); }
   });
 
