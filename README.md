@@ -12,7 +12,7 @@ Demo: [kith.web.app](https://kith.web.app). Its server runs on a free host that 
 - Voice, video and screen sharing, browser to browser over WebRTC.
 - Roles, private channels, bans and timeouts, an audit log, AutoMod rules, invites with limits, a welcome screen and scheduled events.
 - Accounts with two-factor sign-in (TOTP and backup codes), profiles, friends and blocking.
-- An inbox with your recent mentions and the messages you saved, private notes on people, and a status line on voice channels.
+- An inbox with your recent mentions and the messages you saved, sorted into folders of your own, private notes on people, and a status line on voice channels.
 - Voice and video calls in DMs and group DMs, with ringing and screen sharing.
 - Scheduled messages: write now, send later, in any channel or DM. Until then only you can see them.
 - Reminders on messages: come back to any message later; a card pops up when it is due, with Jump, Snooze and Done.

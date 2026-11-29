@@ -14,3 +14,19 @@
 .ib-buttons .btn, .ib-more { padding: 4px 11px; font-size: 13px; }
 .ib-more { margin-top: 12px; width: 100%; }
 .ib-empty { color: var(--muted); }
+
+/* folders for saved messages */
+.ib-folders { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ib-folder {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: none; color: var(--muted); font: 13px/1.4 var(--sans); cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+}
+.ib-folder:hover { color: var(--text); background: var(--raise); }
+.ib-folder:focus-visible { outline: 2px solid var(--honey); outline-offset: 1px; }
+.ib-folder[aria-pressed="true"] { background: var(--raise-2); color: var(--text); border-color: var(--accent); }
+.ib-folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-folder-count { font-variant-numeric: tabular-nums; color: var(--faint); }
+.ib-folder-new { border-style: dashed; }
+.ib-folder-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.ib-folder-tools .btn { padding: 4px 11px; font-size: 13px; }
+.ib-folder-tag { margin-left: 8px; padding: 0 7px; border-radius: 6px; background: var(--raise-2); color: var(--muted); font-weight: 500; }
