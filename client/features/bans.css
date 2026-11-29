@@ -1,0 +1,13 @@
+.bans-note {
+  margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--text);
+  background: var(--raise); border: 1px solid var(--line-2); border-left: 3px solid var(--honey);
+}
+.bans-note[hidden] { display: none; }
+.bans-left { font-variant-numeric: tabular-nums; color: var(--honey); font-weight: 600; }
+.bans-tag { color: var(--honey); }
+
+/* the Bans section of the space sheet: the reason is quoted, and a missing one says so quietly */
+.bans-who .st-row-title { font-size: 14.5px; }
+.bans-reason { color: var(--muted); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.bans-reason.is-none { color: var(--faint); font-style: italic; }
+.bans-empty { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 6px 0 12px; }

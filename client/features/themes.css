@@ -1,0 +1,55 @@
+/* Themes (3.15.13): overrides of the :root tokens. Graphite is the default set in style.css and needs no block. */
+
+/* The Midnight and Daylight token blocks live in style.css, so every theme paints from the first frame. */
+
+/* Touches in the core styles that assume a dark ground, redone for paper. */
+html[data-theme="light"] .msg:hover, html[data-theme="light"] .msg:focus-within { background: rgba(30, 27, 22, .035); }
+html[data-theme="light"] .btn:hover { border-color: rgba(30, 27, 22, .2); }
+html[data-theme="light"] .avatar { background: hsl(var(--h) 16% 82%); color: hsl(var(--h) 30% 26%); }
+html[data-theme="light"] .dlg::backdrop, html[data-theme="light"] .pf-modal::backdrop { background: rgba(40, 34, 26, .32); }
+html[data-theme="light"] .crop-frame { box-shadow: 0 0 0 9999px rgba(250, 249, 246, .72); outline-color: rgba(30, 27, 22, .7); }
+html[data-theme="light"] .composer { box-shadow: 0 4px 14px rgba(60, 50, 35, .06); }
+
+/* Reading size and spacing */
+html .msg-text { font-size: var(--msg-size, 15px); }
+html[data-compact] .group { padding-top: 3px; margin-top: 2px; }
+html[data-compact] .msg-text { line-height: 1.4; }
+html[data-compact] .day { margin-top: 10px; }
+
+html[data-theme="light"] .btn-quiet:hover { border-color: transparent; }
+
+/* Appearance: each theme card shows a scrap of transcript in that theme's own tokens (.theme-scope), so the choice is seen, not named. */
+.ap-dlg { width: min(520px, calc(100vw - 32px)); }
+/* cards in a 2 x 2 grid: the swatch on the left, its name and words on the right */
+.ap-dlg .choice-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ap-dlg .choice-cards .choice-opt { grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 12px; }
+/* a phone has no room beside the swatch: stack it over the name */
+@media (max-width: 560px) { .ap-dlg .choice-cards .choice-opt { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 8px; } }
+.ap-swatch { position: relative; display: flex; height: 56px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.ap-page { flex: 1; min-width: 0; display: flex; background: var(--ground); color-scheme: normal; }
+/* match device: Graphite and Daylight on one sheet, cut on the diagonal */
+.ap-split .ap-page { position: absolute; inset: 0; }
+.ap-split .ap-page:first-child { z-index: 1; clip-path: polygon(0 0, 64% 0, 36% 100%, 0 100%); }
+.ap-split .ap-page:last-child .ap-rail { display: block; }
+.ap-rail { flex: none; width: 12px; background: var(--hearth); box-shadow: inset -1px 0 var(--line); }
+.ap-lines { flex: 1; display: grid; align-content: center; gap: 6px; padding: 0 9px; }
+.ap-row { display: flex; align-items: center; gap: 5px; }
+.ap-bar { display: block; height: 4px; border-radius: 1px; }
+.ap-name { width: 22px; background: var(--text); }
+.ap-time { width: 14px; background: var(--faint); opacity: .7; }
+.ap-text { width: 32px; background: var(--muted); opacity: .75; }
+.ap-short { width: 22px; }
+.ap-mark { width: 14px; height: 7px; background: var(--accent); }
+.ap-aa { display: block; font-family: var(--sans); font-weight: 500; line-height: 1.15; color: var(--text); }
+/* the sample sits on the conversation's own paper and follows --msg-size and data-compact as the real transcript does */
+.ap-sample { display: flex; gap: 12px; margin-top: 12px; padding: 14px 16px; border-radius: 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); }
+.ap-sample-av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: hsl(28 16% 30%); color: var(--text); font: 600 12px/1 var(--sans); }
+.ap-sample-body { min-width: 0; display: grid; gap: 2px; }
+.ap-sample-head { display: flex; align-items: baseline; gap: 9px; }
+.ap-sample-head b { font-weight: 600; font-size: 14px; }
+.ap-sample-head time { font: 11px/1 var(--mono); color: var(--faint); }
+.ap-sample p { font-size: var(--msg-size, 15px); line-height: 1.5; color: var(--text); }
+html[data-compact] .ap-sample p { line-height: 1.4; }
+html[data-compact] .ap-sample { padding-block: 9px; }
+html[data-theme="light"] .ap-sample-av { background: hsl(28 16% 82%); color: hsl(28 30% 26%); }
+.ap-note { display: block; margin-top: 10px; }

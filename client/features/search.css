@@ -1,0 +1,14 @@
+.search-input { width: 100%; box-sizing: border-box; padding: .5rem .65rem; background: var(--raise); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; font: inherit; font-family: var(--sans); }
+.search-input:focus-visible, .search-result:focus-visible, .search-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search-scope { display: block; margin: .5rem 0; color: var(--muted); font-size: .85rem; }
+.search-status { color: var(--faint); font-size: .85rem; margin: .5rem 0; }
+.search-results { display: flex; flex-direction: column; gap: .35rem; }
+.search-result { text-align: left; background: var(--raise); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: .5rem .65rem; cursor: pointer; font: inherit; font-family: var(--sans); }
+.search-result:hover { background: var(--raise-2); }
+.search-meta { display: flex; gap: .5rem; align-items: baseline; font-size: .8rem; color: var(--faint); }
+.search-author { color: var(--text); font-weight: 600; }
+.search-channel { color: var(--muted); }
+.search-text { margin-top: .2rem; overflow-wrap: anywhere; font-size: .9rem; }
+.search-text mark { background: color-mix(in srgb, var(--honey) 30%, transparent); color: var(--text); border-radius: 2px; }
+.search-more { margin-top: .5rem; background: none; color: var(--accent); border: 1px solid var(--line-2); border-radius: 6px; padding: .35rem .75rem; cursor: pointer; font: inherit; }
+@media (pointer: coarse) { .search-scope { display: flex; align-items: center; gap: 8px; min-height: 40px; margin: .25rem 0; } }

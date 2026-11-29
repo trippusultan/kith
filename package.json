@@ -1,0 +1,13 @@
+{
+  "name": "kith",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted group chat: one Node.js process, one SQLite file, no dependencies.",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "license": "MIT"
+}

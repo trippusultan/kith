@@ -1,0 +1,6 @@
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+parley-data/
+dist/

@@ -1,0 +1,47 @@
+/* richtext: Markdown subset, mention chips, mention highlight, autocomplete */
+.rt-code { font: .88em/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--raise); border: 1px solid var(--line); border-radius: 5px; padding: 0 .35em; }
+.rt-pre { margin: 4px 0; padding: 8px 12px; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; overflow-x: auto; font: 14px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
+.rt-pre code { font: inherit; }
+.rt-quote { margin: 2px 0; padding: 0 0 0 12px; border-left: 3px solid var(--line-2); color: var(--muted); }
+.rt-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.rt-link:hover { color: var(--accent-hi); }
+.rt-link:focus-visible, .rt-ac-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rt-mention { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent-hi); border-radius: 4px; padding: 0 .2em; font-weight: 500; }
+.rt-mention.rt-me { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-hi); }
+.msg.rt-mentioned { border-radius: 0; background: color-mix(in srgb, var(--accent) 4%, transparent); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 65%, transparent); }
+.msg.rt-mentioned:hover, .msg.rt-mentioned:focus-within { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.rt-ac { list-style: none; margin: 0 0 4px; padding: 4px; background: var(--raise); border: 1px solid var(--line-2); border-radius: 10px; max-height: 240px; overflow-y: auto; }
+.rt-ac[hidden] { display: none; }
+.rt-ac-item { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px; border-radius: 7px; cursor: pointer; font: 14px/1.3 var(--sans); color: var(--text); }
+.rt-ac-item.active, .rt-ac-item:hover { background: var(--raise-2); }
+.rt-ac-user { color: var(--faint); font-size: 12px; }
+/* markdown extras: headings, small text, lists, spoilers, masked links; everyone and role chips */
+.rt-h { font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 6px 0 2px; white-space: normal; }
+.rt-h1 { font-size: 1.5em; }
+.rt-h2 { font-size: 1.28em; }
+.rt-h3 { font-size: 1.12em; }
+.rt-small { font-size: .8em; color: var(--muted); }
+.rt-list { margin: 2px 0; padding-left: 1.5em; white-space: normal; }
+.rt-list li { padding-left: .15em; }
+.rt-spoiler { border-radius: 4px; }
+.rt-spoiler:not(.revealed) { background: var(--line-2); color: transparent; cursor: pointer; user-select: none; }
+.rt-spoiler:not(.revealed) * { color: transparent !important; background: none !important; border-color: transparent !important; text-decoration: none !important; pointer-events: none; }
+.rt-spoiler:not(.revealed):hover { background: var(--line); }
+.rt-spoiler.revealed { background: var(--raise); }
+.rt-spoiler:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rt-masked { text-decoration-style: dotted; }
+.rt-mention.rt-everyone { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--accent-hi); }
+.rt-mention.rt-role { color: var(--rt-role, var(--accent-hi)); background: color-mix(in srgb, var(--rt-role, var(--accent)) 18%, transparent); }
+.rt-mention.rt-role.rt-me { box-shadow: inset 0 0 0 1px var(--honey); }
+.rt-mention.rt-gone { color: var(--faint); background: var(--raise); font-weight: 400; }
+/* channel tags: a chip that opens the channel, its glyph drawn small; the autocomplete names what it lists in the gutter voice */
+.rt-mention.rt-channel { display: inline-flex; align-items: baseline; gap: .12em; cursor: pointer; transition: background .15s; }
+.rt-mention.rt-channel .icon { width: .82em; height: .82em; align-self: center; flex: none; opacity: .75; }
+.rt-mention.rt-channel:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.rt-mention.rt-channel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rt-mention.rt-channel.rt-gone { cursor: default; }
+.rt-ac-head { padding: 5px 10px 3px; font: 500 10.5px/1.4 var(--mono); letter-spacing: .03em; color: var(--faint); list-style: none; }
+.rt-ac-item > .icon { width: 14px; height: 14px; flex: none; align-self: center; color: var(--faint); }
+.rt-ac-item.active > .icon { color: var(--text); }
+.rt-ac-tags .rt-ac-name { font-weight: 500; }
+.rt-ac-tags .rt-ac-user { margin-left: auto; font: 11px/1.3 var(--mono); }

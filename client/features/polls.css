@@ -1,0 +1,59 @@
+.poll {
+  display: grid; gap: 8px; margin: 6px 0 2px; max-width: 460px; padding: 12px 14px;
+  background: var(--raise); border: 1px solid var(--line-2); border-radius: 12px;
+}
+.poll-q { display: flex; gap: 8px; align-items: baseline; font: 600 15.5px/1.35 var(--serif); overflow-wrap: anywhere; }
+.poll-icon { display: inline-flex; color: var(--faint); transform: translateY(2px); }
+.poll-list { display: grid; gap: 6px; }
+.poll-answer {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%;
+  padding: 8px 10px; overflow: hidden; text-align: left; color: var(--text);
+  background: var(--ground); border: 1px solid var(--line-2); border-radius: 9px; transition: border-color .12s;
+}
+.poll-answer:hover:not(:disabled) { border-color: var(--accent); }
+.poll-answer:disabled { cursor: default; }
+.poll-answer.mine { border-color: var(--accent); }
+.poll-bar { position: absolute; inset: 0 auto 0 0; background: var(--line-2); transition: width .25s; pointer-events: none; }
+.poll-answer.mine .poll-bar { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.poll-answer > :not(.poll-bar) { position: relative; }
+.poll-mark { color: var(--muted); }
+.poll-answer.mine .poll-mark { color: var(--accent); }
+.poll-text { overflow-wrap: anywhere; }
+.poll-answer.lead .poll-text { font-weight: 600; }
+.poll-count { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.poll-foot { color: var(--muted); font-size: 12.5px; }
+.poll.closed .poll-q { color: var(--muted); }
+
+.poll-answers-label { margin-top: 16px; font-size: 13px; color: var(--muted); }
+.poll-rows { display: grid; gap: 6px; margin: 6px 0 10px; }
+.poll-row { display: flex; gap: 6px; align-items: center; }
+.poll-row input {
+  flex: 1; min-width: 0; background: var(--ground); border: 1px solid transparent; border-radius: 10px; padding: 9px 12px;
+}
+.poll-row input:hover { border-color: var(--line-2); }
+.poll-row .icon-btn:disabled { opacity: .3; cursor: default; }
+.fwd-quote {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 2px; padding: 0;
+  background: none; border: 0; color: var(--faint); font: 12px/1.5 var(--sans); text-align: left;
+}
+button.fwd-quote { cursor: pointer; }
+button.fwd-quote:hover { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.fwd-mark { display: inline-flex; flex: none; }
+.fwd-mark .icon { width: 12px; height: 12px; }
+.fwd-author { color: var(--faint); }
+
+.fwd-preview {
+  margin-top: 4px; padding: 6px 10px; border-left: 2px solid var(--line-2); color: var(--muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fwd-search {
+  width: 100%; margin-top: 12px; background: var(--ground); border: 1px solid transparent; border-radius: 10px; padding: 9px 12px;
+}
+.fwd-search:hover { border-color: var(--line-2); }
+.fwd-list { max-height: 260px; margin-top: 8px; overflow-y: auto; }
+.fwd-group { padding: 8px 8px 4px; color: var(--faint); font-size: 12px; }
+.fwd-item {
+  display: block; width: 100%; padding: 7px 10px; text-align: left; background: none; border: 0; border-radius: 8px; color: var(--text);
+}
+.fwd-item:hover, .fwd-item:focus-visible { background: var(--raise-2); }
+.fwd-empty { padding: 10px; color: var(--muted); }

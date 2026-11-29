@@ -1,0 +1,54 @@
+.ow-lock { display: inline-flex; margin-left: auto; padding-left: 6px; color: var(--faint); }
+.ow-lock .icon { width: 13px; height: 13px; }
+.ow-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the Permissions section of the channel sheet */
+.ow-privacy { display: flex; align-items: center; gap: 12px; max-width: 640px; margin-top: 4px; padding: 12px 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.ow-privacy.is-private { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.ow-privacy-icon { display: grid; flex: none; color: var(--muted); }
+.ow-privacy-icon .icon { width: 17px; height: 17px; }
+.ow-privacy.is-private .ow-privacy-icon { color: var(--accent); }
+.ow-privacy-text { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.ow-privacy-text strong { color: var(--text); font-weight: 600; }
+
+.ow-grid { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 0 32px; }
+.ow-col { min-width: 0; }
+.ow-targets { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ow-target {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--muted); font: 500 13.5px/1 var(--sans); text-align: left; cursor: pointer; transition: background .15s, color .15s;
+}
+.ow-target:hover { background: var(--line); color: var(--text); }
+.ow-target.on { background: var(--raise-2); color: var(--text); }
+.ow-target.on::before { content: ""; position: absolute; left: -6px; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--accent); }
+.ow-target:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ow-target-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ow-kind { color: var(--faint); font: 11px/1 var(--mono); }
+.ow-add { display: grid; gap: 4px; margin-top: 12px; }
+.ow-add-member { display: flex; align-items: center; gap: 12px; }
+.ow-select, .ow-name { font-size: 13.5px; }
+
+.ow-perms { display: grid; }
+.ow-perm { min-width: 0; margin: 0; padding: 12px 0 14px; border: 0; box-shadow: inset 0 -1px var(--line); }
+.ow-perm legend { float: left; width: 100%; padding: 0; font-size: 14px; font-weight: 500; color: var(--text); }
+.ow-hint { clear: both; margin: 0 0 10px; padding-top: 2px; color: var(--faint); font-size: 12.5px; }
+/* one segmented control: allow is the highlighter, deny the danger colour, inherit a dashed slot */
+.ow-seg { display: inline-flex; gap: 4px; }
+.ow-choice {
+  position: relative; display: grid; place-items: center; min-width: 72px; height: 30px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 7px;
+  color: var(--muted); font: 12px/1 var(--mono); cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.ow-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ow-choice:hover { color: var(--text); border-color: var(--faint); }
+.ow-choice:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ow-inherit { border-style: dashed; }
+.ow-choice.ow-allow:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.ow-choice.ow-deny:has(input:checked) { border-color: var(--rose); color: var(--rose); background: color-mix(in srgb, var(--rose) 12%, transparent); }
+.ow-choice.ow-inherit:has(input:checked) { border-color: var(--muted); color: var(--text); }
+.ow-remove { margin-top: 14px; }
+
+@media (max-width: 640px) {
+  .ow-grid { grid-template-columns: minmax(0, 1fr); }
+  .ow-seg { display: flex; }
+  .ow-choice { flex: 1; min-width: 0; padding: 0 6px; }
+}

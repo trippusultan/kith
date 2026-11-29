@@ -1,0 +1,120 @@
+/* Direct messages: the @me view. Same language as the welcome: dashed means "not made yet", the highlighter marks
+   what is yours, overlapping faces are two voices. Theme tokens only. */
+
+/* making a conversation: two dashed slots side by side, like the rail's create button */
+.dm-head { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 0 6px; }
+.dm-new {
+  display: flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 10px;
+  background: transparent; color: var(--muted); border: 1px dashed var(--line-2); border-radius: 7px;
+  font: 500 13px/1 var(--sans); transition: color .18s, border-color .18s, background .18s;
+}
+.dm-new .icon { width: 14px; height: 14px; flex: none; }
+.dm-new:hover { color: var(--text); border-style: solid; background: var(--line); }
+.dm-new:active { background: var(--line-2); }
+.dm-label { display: flex; justify-content: space-between; padding: 14px 8px 6px; font: 500 11px/1.4 var(--mono); color: var(--faint); letter-spacing: .02em; }
+
+.dm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.dm-item { width: 100%; gap: 10px; text-align: left; }
+.dm-item .chan-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-item .dm-av { width: 24px; height: 24px; flex: none; font-size: 10px; border-radius: 6px; }
+/* a person: their face with presence notched into its corner */
+.dm-face { position: relative; display: inline-grid; flex: none; }
+.dm-pres { position: absolute; right: -3px; bottom: -3px; width: 10px; height: 10px; border-color: var(--recess); }
+.dm-item:hover .dm-pres { border-color: color-mix(in srgb, var(--line) 100%, var(--recess)); }
+/* a group: two of its people overlapping, the mark's two voices */
+.dm-pair { position: relative; flex: none; width: 24px; height: 24px; }
+.dm-pair .dm-av {
+  position: absolute; left: 0; top: 0; width: 17px; height: 17px; border-radius: 5px; font-size: 0;
+  box-shadow: 0 0 0 2px var(--recess), inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.dm-pair .dm-av + .dm-av { left: 7px; top: 7px; }
+.dm-pair.one .dm-av { width: 24px; height: 24px; font-size: 10px; }
+.dm-item:hover .dm-pair .dm-av, .dm-item.active .dm-pair .dm-av { box-shadow: 0 0 0 2px color-mix(in srgb, var(--line) 100%, var(--recess)), inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); }
+.dm-n { font: 11px/1 var(--mono); color: var(--faint); }
+.dm-empty { color: var(--faint); font-size: 13px; padding: 6px 4px; }
+.dm-friends { margin-bottom: 2px; }
+
+/* no conversations yet: ghosts of who they could be with */
+.dm-ghost { padding: 0; }
+.dm-ghost .ghost-row { font-size: 13.5px; }
+.ghost-face { width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1px dashed var(--line-2); }
+
+/* the group panel: a list with word actions, not a wall of buttons */
+.grp-panel { margin-top: 16px; padding-top: 12px; box-shadow: inset 0 1px var(--line); display: grid; gap: 8px; }
+.grp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 8px; }
+.grp-head h3 { margin: 0; font: 600 14px/1.3 var(--display); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grp-n { font: 11px/1 var(--mono); color: var(--faint); flex: none; }
+.grp-members { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.grp-member { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; padding: 0 4px 0 8px; border-radius: 6px; }
+.grp-member:hover { background: var(--line); }
+.grp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--muted); }
+.grp-av { width: 20px; height: 20px; flex: none; font-size: 9px; border-radius: 6px; }
+.grp-x {
+  display: grid; place-items: center; width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 5px;
+  background: transparent; color: var(--faint); transition: color .15s, background .15s, opacity .15s;
+}
+.grp-x .icon { width: 13px; height: 13px; }
+.grp-x:hover { color: var(--rose); background: var(--line-2); }
+@media (hover: hover) { .grp-member:not(:hover):not(:focus-within) .grp-x { opacity: 0; } }
+.grp-actions { display: flex; gap: 2px 14px; flex-wrap: wrap; padding: 2px 8px 0; }
+.grp-act { padding: 4px 0; border: 0; background: none; color: var(--muted); font: 12px/1.4 var(--mono); text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s; }
+.grp-act:hover { color: var(--text); text-decoration-color: var(--accent); }
+.grp-act.danger { color: var(--rose); }
+.grp-act.danger:hover { text-decoration-color: var(--rose); }
+
+/* the group picker dialog: a mono head with the count, a ruled filter line, ruled rows with a drawn check at the end */
+.grp-pick-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 24px; font: 11.5px/1.5 var(--mono); color: var(--faint); }
+.grp-count { margin: 0; color: var(--faint); font: 11.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.grp-filter {
+  width: 100%; margin-top: 4px; box-sizing: border-box; padding: 8px 0; border: 0; border-radius: 0; background: transparent; color: var(--text);
+  box-shadow: inset 0 -1px var(--line-2); font: 14px/1.45 var(--sans); transition: box-shadow .15s;
+}
+.grp-filter:hover { box-shadow: inset 0 -1px var(--faint); }
+.grp-filter:focus-visible { outline: none; box-shadow: inset 0 -2px var(--accent); }
+.grp-filter::placeholder { color: var(--faint); }
+.grp-list { list-style: none; margin: 2px 0 0; padding: 0; max-height: 252px; overflow-y: auto; }
+.grp-row { box-shadow: inset 0 -1px var(--line); }
+.grp-row[hidden] { display: none; }
+.grp-row label { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 6px 2px; cursor: pointer; transition: background .15s; }
+.grp-row label:hover { background: color-mix(in srgb, var(--line) 60%, transparent); }
+.grp-row .grp-av { width: 26px; height: 26px; font-size: 10px; border-radius: 8px; }
+.grp-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); }
+.grp-row-handle { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11.5px/1.4 var(--mono); color: var(--faint); }
+.grp-row input[type="checkbox"] {
+  appearance: none; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0 4px 0 2px; border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line-2); background: transparent; cursor: pointer; transition: background .15s, box-shadow .15s;
+}
+.grp-row input[type="checkbox"]::after { content: ""; width: 9px; height: 5px; margin-top: -2px; border: solid var(--ink); border-width: 0 0 2px 2px; transform: rotate(-45deg) scale(0); transition: transform .15s; }
+.grp-row input[type="checkbox"]:checked { background: var(--accent); box-shadow: none; }
+.grp-row input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+.grp-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grp-row:has(:checked) .grp-row-name { font-weight: 500; }
+.dlg .dm-empty { margin-top: 10px; font: 11.5px/1.6 var(--mono); color: var(--faint); max-width: 36em; }
+
+/* the new-message dialog: people you can write to, as ruled rows; a press opens the conversation */
+.dm-pick-head { margin-top: 24px; font: 11.5px/1.5 var(--mono); color: var(--faint); }
+.dm-pick { list-style: none; margin: 2px 0 0; padding: 0; }
+.dm-pick li { box-shadow: inset 0 -1px var(--line); }
+.dm-pick-row {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 6px 2px; border: 0; background: transparent;
+  color: var(--text); text-align: left; cursor: pointer; font: inherit; transition: background .15s;
+}
+.dm-pick-row:hover, .dm-pick-row:focus-visible { background: color-mix(in srgb, var(--line) 60%, transparent); outline: none; }
+.dm-pick-row:focus-visible { box-shadow: inset 2px 0 var(--accent); }
+.dm-pick-row .dm-pick-av { width: 26px; height: 26px; font-size: 10px; border-radius: 8px; }
+.dm-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.dm-pick-handle { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11.5px/1.4 var(--mono); color: var(--faint); }
+
+.dm-page .welcome-art { --px: .2; width: min(220px, 60%); }
+
+/* the top of a conversation: the two of you as the mark, and the ground you share */
+.dm-start { display: grid; justify-items: start; }
+.dm-start-art { --px: .39; width: 112px; margin: 0 0 18px -4px; }
+.dm-common { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px !important; }
+.dm-common-label { color: var(--faint); margin-right: 4px; }
+.dm-chip { padding: 2px 7px; border-radius: 4px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); }
+.dm-chip.is-friend { color: var(--ink); background: var(--accent); box-shadow: none; }
+.dm-chip.is-none { box-shadow: inset 0 0 0 1px var(--line-2); border: 0; color: var(--faint); }
+.dm-stack { display: flex; margin-bottom: 18px; }
+.dm-stack-av { width: 36px; height: 36px; font-size: 13px; border-radius: 9px; box-shadow: 0 0 0 3px var(--ground); }
+.dm-stack-av + .dm-stack-av { margin-left: -8px; }

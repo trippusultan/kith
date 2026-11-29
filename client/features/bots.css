@@ -1,0 +1,43 @@
+.bots-tag {
+  margin-left: 6px; padding: 1px 6px; font: 600 11px/1.4 var(--sans); color: var(--ink); background: var(--accent);
+  border-radius: 5px; vertical-align: 1px;
+}
+.bots-used { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; font-size: 12.5px; color: var(--muted); }
+.bots-used code { font-family: inherit; color: var(--accent); }
+
+.bots-suggest {
+  display: grid; gap: 1px; max-height: 240px; overflow-y: auto; margin-bottom: 8px; padding: 5px;
+  background: var(--raise); border: 1px solid var(--line-2); border-radius: 12px;
+}
+.bots-opt { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border-radius: 8px; cursor: pointer; min-width: 0; }
+.bots-opt:hover, .bots-opt.active { background: var(--raise-2); }
+.bots-opt-name { font-weight: 600; color: var(--text); }
+.bots-opt-by { font-size: 12px; color: var(--faint); }
+.bots-opt-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; }
+
+/* Developer portal: an example exchange when empty, then a ledger of applications. */
+.bots-dlg { width: min(520px, calc(100vw - 32px)); }
+.bots-portal { display: grid; }
+.bots-bar { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.bots-bar .dlg-section { flex: 1; margin: 0; }
+.bots-bar .btn { padding: 6px 10px; font-size: 13px; }
+.bots-apps { display: grid; margin-top: 6px; }
+.bots-app { display: flex; align-items: center; gap: 12px; padding: 12px 2px; box-shadow: inset 0 -1px var(--line); }
+.bots-app:last-child { box-shadow: none; }
+.bots-app-av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line-2); font: 600 12.5px/1 var(--mono); color: var(--text); }
+.bots-app-id { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.bots-app-name { display: flex; align-items: baseline; gap: 0; font-weight: 600; overflow-wrap: anywhere; }
+.bots-app-user { font: 11.5px/1.4 var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+.bots-app-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.bots-app-actions .btn { padding: 6px 10px; font-size: 13px; }
+.bots-empty { display: grid; gap: 18px; margin-top: 4px; }
+.bots-demo { padding: 4px 0; border-radius: 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); font: 12px/1 var(--mono); }
+.bots-demo p { display: grid; grid-template-columns: 5ch 8ch minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 14px; color: var(--muted); }
+.bots-demo p + p { box-shadow: inset 0 1px var(--line); }
+.bots-demo time { color: var(--faint); opacity: .8; }
+.bots-demo b { font-weight: 500; color: var(--text); }
+.bots-slash { color: var(--text); font-weight: 600; }
+.bots-howto { list-style: none; margin: 0; padding: 0; counter-reset: how; display: grid; gap: 8px; }
+.bots-howto li { counter-increment: how; display: grid; grid-template-columns: 26px 1fr; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.bots-howto li::before { content: counter(how, decimal-leading-zero); font: 11px/1.9 var(--mono); color: var(--faint); }
+.bots-empty > .btn { justify-self: start; }

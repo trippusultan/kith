@@ -1,0 +1,2 @@
+.rl-note { padding: 6px 12px; font-family: var(--sans); font-size: 13px; color: var(--honey); border-left: 2px solid var(--honey); background: var(--raise); }
+.rl-note[hidden] { display: none; }

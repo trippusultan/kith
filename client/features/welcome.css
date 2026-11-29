@@ -1,0 +1,41 @@
+/* Welcome screen and join messages (FEATURES.md 3.16.12). Lamplight tokens only. */
+.wl-dlg { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; }
+.wl-desc { font-family: var(--serif); font-size: 16px; line-height: 1.55; }
+.wl-lead { margin-top: 18px; font-size: 13px; color: var(--muted); }
+.wl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.wl-ch { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; background: var(--raise); border: 1px solid transparent; color: var(--text); cursor: pointer; transition: background .12s, border-color .12s; }
+.wl-ch:hover { background: var(--raise-2); border-color: var(--line-2); }
+.wl-ch-emoji { flex: none; width: 28px; text-align: center; font-size: 20px; color: var(--faint); }
+.wl-ch-body { display: grid; min-width: 0; }
+.wl-ch-name { font-weight: 600; overflow-wrap: anywhere; }
+.wl-ch-desc { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+
+/* join message row: a centred line; a group made only of these hides its avatar and header */
+.msg.wl-system { text-align: left; }
+.msg.wl-system .msg-text { margin-inline: auto; font: 14px/1.5 var(--sans); color: var(--muted); }
+.msg.wl-system .msg-text strong { color: var(--text); font-weight: 600; }
+.wl-sys-mark { display: inline-block; width: 18px; margin-right: 6px; color: var(--accent); font-weight: 700; }
+.group:has(.msg-head + .msg.wl-system):not(:has(.msg:not(.wl-system))) { padding-top: 2px; margin-top: 2px; }
+.group:has(.msg-head + .msg.wl-system):not(:has(.msg:not(.wl-system))) > .avatar,
+.group:has(.msg-head + .msg.wl-system):not(:has(.msg:not(.wl-system))) .msg-head { display: none; }
+
+/* editor */
+.wl-editor[open] { display: flex; flex-direction: column; }
+.wl-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.wl-editor .form-error:empty { display: none; }
+.wl-set { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+.wl-set > legend { padding: 0; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.wl-rows { display: grid; gap: 8px; margin-bottom: 8px; }
+.wl-row-line { display: grid; grid-template-columns: minmax(0, 1.2fr) 52px minmax(0, 1.6fr) auto; gap: 6px; align-items: center; }
+.wl-row-line select, .wl-row-line input { width: 100%; min-width: 0; background: var(--ground); border: 1px solid transparent; border-radius: 10px; padding: 9px 10px; color: var(--text); }
+.wl-row-line select:hover, .wl-row-line input:hover { border-color: var(--line-2); }
+.wl-row-line select:focus-visible, .wl-row-line input:focus-visible { outline: none; border-color: var(--accent); }
+.wl-emoji { text-align: center; }
+.wl-small { padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.wl-err { color: var(--rose); font-size: 13px; margin: 4px 0 0; }
+.wl-editor .field select, .wl-editor .field textarea { background: var(--ground); }
+
+@media (max-width: 460px) {
+  .wl-row-line { grid-template-columns: minmax(0, 1fr) 52px auto; }
+  .wl-row-line input:not(.wl-emoji) { grid-column: 1 / -1; grid-row: 2; }
+}

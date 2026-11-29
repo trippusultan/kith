@@ -1,0 +1,175 @@
+/* Profiles: pictures in every avatar, the quick card, the full profile and the editor. Lamplight tokens only. */
+
+/* A picture sits over the initials and falls back to them if it fails to load. */
+.avatar { position: relative; overflow: hidden; }
+.avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* Author names and message avatars open the profile card: show that on hover. */
+.msg-head .msg-author { cursor: pointer; text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color .12s; }
+.msg-head .msg-author:hover { text-decoration-color: currentColor; }
+.msg-head > .avatar { cursor: pointer; transition: filter .12s; }
+.msg-head > .avatar:hover { filter: brightness(1.2); }
+.group:has(> .avatar:hover) .msg-author { text-decoration-color: currentColor; }
+
+/* Custom status under a member's name */
+.pf-mcol { flex: 1; min-width: 0; display: grid; }
+.pf-mcol > .member-name { flex: none; }
+.pf-mstatus { color: var(--faint); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The profile itself: a banner with the avatar overlapping its lower edge */
+.pf-view { --av: 64px; background: var(--raise); color: var(--text); }
+.pf-modal .pf-view { --av: 96px; }
+.pf-head { position: relative; margin-bottom: calc(var(--av) / 2 + 6px); }
+/* No picture and no accent: a gradient in the person's own hue (the avatar tone replaces it when there is an avatar picture). */
+.pf-banner { position: relative; height: 84px; overflow: hidden; background: linear-gradient(135deg, hsl(var(--h) 24% 34%), hsl(calc(var(--h) + 40) 20% 22%)); transition: background-color .2s; }
+.pf-modal .pf-banner, .pf-preview .pf-banner { height: 100px; }
+.pf-modal .pf-banner { height: 150px; }
+.pf-banner-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a colour banner is ruled like the sign-in paper, so a flat slab still reads as a page */
+.pf-banner:not(.has-img)::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, transparent 0 15px, rgba(255, 255, 255, .07) 15px 16px); }
+.pf-banner.has-img { background: var(--raise-2); }
+.pf-avwrap { position: absolute; left: 16px; bottom: calc(var(--av) / -2); display: inline-flex; }
+.pf-av.avatar {
+  width: var(--av); height: var(--av); font-size: calc(var(--av) / 3); cursor: default;
+  border: 4px solid var(--raise); box-sizing: border-box;
+}
+.pf-avwrap .dot { position: absolute; right: 2px; bottom: 2px; width: 16px; height: 16px; border: 3px solid var(--raise); }
+.pf-modal .pf-avwrap .dot { right: 4px; bottom: 4px; width: 20px; height: 20px; }
+.pf-body { padding: 0 16px 16px; display: grid; gap: 6px; }
+.pf-name { font: 650 1.3rem/1.2 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.pf-modal .pf-name { font-size: 1.75rem; letter-spacing: -.03em; }
+.pf-sub { color: var(--muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; overflow-wrap: anywhere; }
+.pf-user { font: 12.5px/1.5 var(--mono); }
+.pf-pron { color: var(--faint); font-size: 13px; }
+.pf-pron::before { content: "·"; margin-right: 8px; }
+/* the status is said, so it sits in a small speech bubble (the mark's shape: round, with one tucked corner) */
+.pf-status {
+  justify-self: start; display: flex; gap: 7px; align-items: baseline; margin: 6px 0 0; padding: 6px 11px; max-width: 100%;
+  border-radius: 11px 11px 11px 3px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font-size: 13.5px; overflow-wrap: anywhere;
+}
+.pf-emoji { flex: none; }
+.pf-bio { margin-top: 8px; padding-top: 12px; box-shadow: inset 0 1px var(--line); }
+.pf-bio-text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pf-label { margin: 0 0 4px; color: var(--faint); font: 500 11px/1.9 var(--mono); letter-spacing: .02em; text-transform: lowercase; }
+.pf-linkbox { margin-top: 4px; }
+.pf-links { display: grid; gap: 4px; }
+.pf-link { display: inline-flex; align-items: baseline; gap: 10px; max-width: 100%; color: var(--text); text-decoration: none; border-radius: 3px; }
+.pf-link-label { overflow-wrap: anywhere; font-weight: 500; text-decoration: underline 2px var(--accent); text-underline-offset: 4px; }
+a.pf-link:hover .pf-link-label { background: var(--accent); color: var(--ink); text-decoration-color: transparent; }
+.pf-host { color: var(--faint); font: 11.5px/1.4 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+span.pf-link { color: var(--muted); }
+span.pf-link .pf-link-label { text-decoration: none; }
+/* the full profile labels its parts in a mono gutter, as the transcript keeps times in one */
+.pf-modal .pf-bio, .pf-modal .pf-linkbox { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 0 12px; align-items: baseline; }
+.pf-modal .pf-linkbox { margin-top: 6px; padding-top: 12px; box-shadow: inset 0 1px var(--line); }
+.pf-modal .pf-label { margin: 0; }
+.pf-modal .pf-body { padding: 0 22px 22px; gap: 4px; }
+.pf-modal .pf-avwrap { left: 22px; }
+.pf-modal:focus-visible { outline: none; }
+.pf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pf-actions:empty { display: none; }
+
+/* Quick card (popover) */
+.pf-card {
+  position: fixed; inset: auto; margin: 0; z-index: 45; width: 300px; max-width: calc(100vw - 16px); padding: 0; overflow: hidden;
+  background: var(--raise); color: var(--text); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 14px 36px rgba(8, 6, 4, .5);
+}
+.pf-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Full profile (modal) */
+.pf-modal {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; overflow: auto;
+  background: var(--raise); color: var(--text); border: 1px solid var(--line-2); border-radius: 18px; box-shadow: 0 24px 60px rgba(8, 6, 4, .55);
+}
+.pf-modal[open] { animation: dlg-in .16s ease-out; }
+.pf-modal::backdrop { background: rgba(12, 10, 8, .72); }
+.pf-close { position: absolute; top: 10px; right: 10px; z-index: 2; background: color-mix(in srgb, var(--hearth) 70%, transparent); color: var(--text); }
+.pf-close:hover { opacity: 1; background: var(--raise-2); }
+
+/* Editor: the form beside a live preview; the preview moves under the form on narrow screens */
+.pf-dlg { width: min(880px, calc(100vw - 32px)); padding: 0; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden; }
+.pf-dlg[open] { display: block; }
+.pf-dlg-grid { display: flex; flex-direction: column; max-height: calc(100vh - 34px); max-height: calc(100dvh - 34px); }
+.pf-dlg-title { flex: none; padding: 22px 24px 0; }
+.pf-dlg-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 24px 8px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.pf-preview { position: sticky; top: 16px; margin-top: 16px; }
+.pf-preview .pf-label { margin-bottom: 6px; }
+.pf-preview-holder { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--raise); }
+.pf-dlg-foot { flex: none; padding: 4px 24px 20px; box-shadow: inset 0 1px var(--line); }
+.pf-dlg-foot .form-error { min-height: 0; margin-top: 10px; }
+.pf-dlg-foot .form-error:empty { display: none; }
+.pf-dlg-foot .dlg-actions { margin-top: 14px; }
+.pf-form { min-width: 0; }
+.pf-field .field { margin-top: 16px; }
+.pf-lab { display: flex; justify-content: space-between; gap: 12px; }
+.pf-count { color: var(--faint); font-variant-numeric: tabular-nums; }
+.pf-err { color: var(--rose); font-size: 13px; margin: 6px 0 0; }
+.pf-set { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
+/* legends are drawn as the dialogs' section rules */
+.pf-set > legend, .pf-form .dlg-section {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; margin: 0 0 10px; font: 500 11px/1.4 var(--mono); letter-spacing: .02em;
+  text-transform: lowercase; color: var(--faint);
+}
+.pf-set > legend::after { content: ""; flex: 1; height: 1px; background: var(--line-2); }
+.pf-form .dlg-section { margin: 26px 0 -6px; }
+.pf-form > .pf-set:first-child { margin-top: 12px; }
+.pf-set :where(input:not([type=color]):not([type=file])) {
+  width: 100%; background: var(--ground); border: 1px solid transparent; border-radius: 10px; padding: 10px 12px; transition: border-color .12s;
+}
+.pf-set input:hover { border-color: var(--line-2); }
+.pf-set input:focus-visible { outline: none; border-color: var(--accent); }
+.pf-status-row { display: flex; gap: 8px; align-items: center; }
+.pf-status-row .pf-emoji-in { flex: none; width: 56px; text-align: center; font-size: 1.1rem; padding-inline: 6px; }
+.pf-status-row input[aria-label="Status text"] { flex: 1; min-width: 0; }
+.pf-small { padding: 6px 12px; font-size: 13px; font-weight: 500; }
+.pf-suggest { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.pf-sug { width: 34px; height: 34px; border-radius: 50%; border: 1px solid transparent; background: transparent; font-size: 1.05rem; line-height: 1; padding: 0; transition: border-color .12s, background .12s; }
+.pf-sug:hover { border-color: var(--line-2); background: var(--raise-2); }
+.pf-colour-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pf-colour-row input[type=color] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--ground); cursor: pointer; }
+.pf-note { color: var(--faint); font-size: 12.5px; }
+.pf-pic-row { display: flex; gap: 14px; align-items: center; }
+.pf-pic-side { display: grid; gap: 6px; min-width: 0; }
+.pf-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Picture thumbnails are buttons: click to choose, hover shows "Change", a dragged file highlights the whole box. */
+.pf-thumb {
+  position: relative; flex: none; display: grid; place-items: center; overflow: hidden; padding: 0; cursor: pointer;
+  background: var(--ground); border: 1px solid var(--line-2); color: var(--faint); font: 500 12.5px/1 var(--sans);
+  transition: border-color .12s, box-shadow .12s;
+}
+.pf-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-thumb::after {
+  content: 'Change'; position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(12, 10, 8, .55); color: var(--text); font: 600 12px/1 var(--sans); opacity: 0; transition: opacity .12s;
+}
+.pf-thumb.is-empty { border-style: dashed; }
+.pf-thumb.is-empty::after { content: none; }
+.pf-thumb:hover, .pf-thumb:focus-visible { border-color: var(--accent); }
+.pf-thumb:hover::after, .pf-thumb:focus-visible::after { opacity: 1; }
+.pf-thumb:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.pf-thumb:disabled { cursor: progress; }
+.pf-thumb-avatar { width: 72px; height: 72px; border-radius: 50%; }
+.pf-thumb-banner { width: 192px; height: 64px; border-radius: 10px; }
+.pf-pic-set { border-radius: 12px; transition: outline-color .12s; outline: 2px dashed transparent; outline-offset: 6px; }
+.pf-pic-set.drop { outline-color: var(--accent); }
+.pf-pic-set.busy .pf-pic-row { opacity: .6; }
+.pf-linkrows { display: grid; gap: 10px; }
+.pf-linkline { display: flex; gap: 8px; align-items: center; }
+.pf-linkline input:first-child { flex: 0 0 34%; min-width: 0; }
+.pf-linkline input:nth-child(2) { flex: 1; min-width: 0; }
+.pf-set > .btn { margin-top: 10px; }
+.pf-linkrows:empty + .pf-err + .btn { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .pf-dlg-scroll { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pf-preview { position: static; margin: 20px 0 12px; }
+  .pf-dlg-title, .pf-dlg-scroll, .pf-dlg-foot { padding-inline: 16px; }
+}
+@media (max-width: 460px) {
+  .pf-linkline { flex-wrap: wrap; }
+  .pf-linkline input:first-child { flex: 1 1 100%; }
+  .pf-linkline input:nth-child(2) { flex: 1 1 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-modal[open] { animation: none; }
+}

@@ -1,0 +1,24 @@
+.automod-intro, .automod-empty { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 6px 0 12px; }
+.automod-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.automod-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+.automod-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.automod-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.automod-meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.automod-switch { accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+.automod-form { display: grid; gap: 12px; }
+.automod-form .field[hidden] { display: none; }
+.automod-title { margin: 0; font-family: var(--serif); font-size: 18px; color: var(--text); }
+.automod-hint { color: var(--faint); font-size: 12px; line-height: 1.4; }
+.automod-group { border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 12px 12px; display: grid; gap: 8px; margin: 0; min-width: 0; }
+.automod-group legend { padding: 0 6px; color: var(--muted); font-size: 13px; }
+.automod-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+.automod-check input { accent-color: var(--accent); }
+.automod-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.automod-card {
+  margin: 2px 0; padding: 10px 12px; border-radius: 10px; background: var(--raise); border: 1px solid var(--line-2);
+  border-left: 3px solid var(--honey); display: grid; gap: 6px; max-width: 560px;
+}
+.automod-card.blocked { border-left-color: var(--rose); }
+.automod-card-head { display: grid; gap: 2px; font-size: 14px; color: var(--text); }
+.automod-card-rule { color: var(--muted); font-size: 12px; }
+.automod-card-body { margin: 0; padding: 0 0 0 10px; border-left: 2px solid var(--line-2); color: var(--muted); font-size: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }

@@ -1,0 +1,39 @@
+/* Guild settings (FEATURES.md 3.15.8): the channel-column banner, and the Profile section of the space sheet. Theme tokens only. */
+.gs-banner { flex: none; height: 96px; overflow: hidden; background: var(--raise); box-shadow: inset 0 -1px var(--line); }
+.gs-banner[hidden] { display: none; }
+.gs-banner-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* the preview: the space as members meet it; the pictures in it are the pickers */
+.gp-preview { margin: 6px 0 0; max-width: 520px; border-radius: 12px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.gp-banner {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 3 / 1; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+  background: var(--recess); color: var(--faint); transition: filter .18s;
+}
+.gp-banner.is-empty { margin: 8px 8px 0; width: calc(100% - 16px); height: 64px; aspect-ratio: auto; border-radius: 8px; border: 1px dashed var(--line-2); background: transparent; }
+.gp-banner img, .gp-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gp-banner:hover:not(.is-empty) { filter: brightness(.86); }
+.gp-banner.is-empty:hover { border-color: var(--muted); color: var(--muted); }
+.gp-none { font: 11.5px/1 var(--mono); }
+.gp-card { display: flex; align-items: flex-end; gap: 14px; padding: 0 18px 16px; }
+.gp-icon {
+  flex: none; display: grid; place-items: center; width: 68px; height: 68px; margin-top: -26px; padding: 0; overflow: hidden; cursor: pointer;
+  border: 0; border-radius: 18px; background: var(--raise-2); color: var(--text); box-shadow: 0 0 0 4px var(--ground);
+  font: 650 20px/1 var(--display); letter-spacing: -.02em; transition: filter .18s;
+}
+.gp-banner.is-empty + .gp-card .gp-icon { margin-top: 14px; }
+.gp-icon.is-empty { box-shadow: 0 0 0 4px var(--ground), inset 0 0 0 1px var(--line-2); }
+.gp-icon:hover { filter: brightness(1.12); }
+.gp-text { min-width: 0; display: grid; gap: 4px; padding-bottom: 2px; }
+.gp-name { font: 650 18px/1.25 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.gp-desc { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.gp-desc.is-empty { color: var(--faint); font-style: italic; }
+.gp-cap { padding: 7px 18px; font: 11px/1.4 var(--mono); color: var(--faint); box-shadow: inset 0 1px var(--line); }
+
+.gp-fields { max-width: 520px; }
+.gp-pics { display: grid; gap: 2px; margin-top: 8px; }
+.gp-pic-line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.gp-pic-line .st-label { flex: none; min-width: 52px; }
+.gp-state { flex: 1; min-width: 0; color: var(--muted); font-size: 13.5px; }
+.gp-pic.is-changed .gp-state { color: var(--text); }
+.gp-acts { display: flex; gap: 14px; flex: none; }
+.gp-pic .st-help { margin-top: 2px; }

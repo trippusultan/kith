@@ -1,0 +1,11 @@
+.pin-mark { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 2px; color: var(--honey); font: 12px/1.4 var(--sans); }
+.pin-mark .icon { width: 13px; height: 13px; }
+
+.pin-list { display: grid; gap: 10px; }
+.pin-item { padding: 12px 14px; background: var(--raise); border-radius: 10px; }
+.pin-meta { font-size: 13px; color: var(--faint); }
+.pin-meta strong { color: var(--muted); font-weight: 600; }
+.pin-text { margin-top: 4px; font: 15px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 9em; overflow: hidden; }
+.pin-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.pin-buttons .btn { padding: 4px 11px; font-size: 13px; }
+.pin-empty { color: var(--muted); }

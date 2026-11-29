@@ -1,0 +1,11 @@
+/* Audit log: the Audit log section of the space sheet, a day at a time; the time is a mono margin, the change a sentence. */
+.audit-filter { max-width: 280px; margin-top: 4px; }
+.audit-status:empty { display: none; }
+.audit-day .st-sub { margin-top: 22px; }
+.audit-list { gap: 0; }
+.audit-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 9px 2px; box-shadow: inset 0 -1px var(--line); }
+.audit-when { white-space: nowrap; color: var(--faint); font: 11.5px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.audit-what { overflow-wrap: anywhere; line-height: 1.45; font-size: 14px; }
+.audit-more { margin-top: 14px; }
+.audit-more[hidden] { display: none; }
+.audit-none { margin-top: 14px; }

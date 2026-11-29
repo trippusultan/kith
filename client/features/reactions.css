@@ -1,0 +1,18 @@
+.rx-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.rx-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; min-height: 26px;
+  background: var(--raise); border: 1px solid var(--line-2); border-radius: 13px; color: var(--muted);
+  font: 13px/1 var(--sans); transition: background .12s, border-color .12s, color .12s;
+}
+.rx-chip:hover { background: var(--raise-2); color: var(--text); }
+.rx-chip.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-hi); }
+.rx-emoji { font-size: 15px; }
+.rx-count { font-variant-numeric: tabular-nums; }
+
+.rx-picker {
+  position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(8, 34px); gap: 2px; padding: 6px;
+  background: var(--raise); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 14px 34px rgba(8, 6, 4, .5);
+}
+.rx-pick { width: 34px; height: 34px; padding: 0; background: transparent; border: 0; border-radius: 8px; font-size: 19px; line-height: 1; }
+.rx-pick:hover, .rx-pick:focus-visible { background: var(--raise-2); }
+.rx-pick.mine { background: color-mix(in srgb, var(--accent) 18%, transparent); }

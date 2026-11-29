@@ -1,0 +1,57 @@
+/* Friends: the entry in the @me view and the side panel. One ruled line to add someone, counted tabs, rows grouped
+   under mono heads, actions as words. The highlighter marks what is waiting on you. Theme tokens only. */
+
+.fr-entry { padding: 2px 0 8px; }
+.fr-open { width: 100%; gap: 10px; text-align: left; }
+.fr-count { margin-left: auto; padding: 2px 5px; border-radius: 3px; background: var(--accent); color: var(--ink); font: 600 11px/1.2 var(--mono); }
+.fr-total { margin-left: auto; color: var(--faint); font: 11.5px/1 var(--mono); }
+
+/* add a friend: a ruled line with the accent rule when you are writing, like the composer */
+.fr-add { display: flex; align-items: center; gap: 10px; padding: 2px 0 8px; box-shadow: inset 0 -1px var(--line-2); transition: box-shadow .15s; }
+.fr-add:focus-within { box-shadow: inset 0 -2px color-mix(in srgb, var(--accent) 70%, transparent); }
+.fr-add > .icon { width: 16px; height: 16px; flex: none; color: var(--faint); }
+.fr-input { flex: 1; min-width: 0; padding: 8px 0; background: transparent; color: var(--text); border: 0; font: 14px/1.4 var(--sans); }
+.fr-input::placeholder { color: var(--faint); font: 12px/1.4 var(--mono); }
+.fr-input:focus-visible { outline: none; }
+.fr-send { flex: none; padding: 6px 2px; border: 0; background: none; color: var(--muted); font: 600 12px/1 var(--mono); transition: color .15s; }
+.fr-send:hover, .fr-add:focus-within .fr-send { color: var(--text); }
+.fr-msg { min-height: 18px; margin: 8px 0 6px; color: var(--muted); font: 12px/1.5 var(--mono); }
+.fr-msg.bad { color: var(--rose); }
+
+.fr-tabs { display: flex; gap: 2px; margin-bottom: 6px; box-shadow: inset 0 -1px var(--line); }
+.fr-tab { display: flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 8px 8px 9px; color: var(--muted); box-shadow: inset 0 -2px transparent; font: 500 13.5px/1 var(--sans); cursor: pointer; transition: color .15s, box-shadow .15s; }
+.fr-tab:hover { color: var(--text); }
+.fr-tab.on { color: var(--text); box-shadow: inset 0 -2px var(--accent); }
+.fr-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fr-tab-n { font: 11px/1 var(--mono); color: var(--faint); }
+.fr-tab-n.due { padding: 2px 4px; border-radius: 3px; background: var(--accent); color: var(--ink); }
+
+.fr-section + .fr-section { margin-top: 6px; }
+.fr-sect { display: flex; justify-content: space-between; padding: 12px 6px 6px; font: 500 11px/1.4 var(--mono); color: var(--faint); letter-spacing: .02em; }
+.fr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.fr-row { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 6px; min-height: 44px; }
+.fr-row:hover, .fr-row:focus-within { background: var(--line); }
+.fr-face { position: relative; display: inline-grid; flex: none; }
+.fr-av { width: 30px; height: 30px; font-size: 11px; border-radius: 8px; }
+.fr-pres { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-color: var(--recess); }
+.fr-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-name { color: var(--text); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-sub { color: var(--faint); font: 11.5px/1.3 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-row[data-type="incoming"] .fr-sub { color: var(--muted); }
+/* actions are words; the one that answers the row is marked, the rest stay quiet until the row is hovered or focused */
+.fr-acts { display: flex; align-items: center; gap: 2px; flex: none; }
+.fr-act { padding: 5px 6px; border: 0; border-radius: 4px; background: none; color: var(--muted); font: 12px/1 var(--mono); transition: color .15s, background .15s, opacity .15s; }
+.fr-act:hover { color: var(--text); background: var(--line-2); }
+.fr-act.go { color: var(--text); }
+.fr-act.mark { background: var(--accent); color: var(--ink); font-weight: 600; }
+.fr-act.mark:hover { background: var(--accent-hi); color: var(--ink); }
+.fr-act.danger:hover { color: var(--rose); }
+/* out of the way, not just invisible, so the status line keeps its width; focusing the row's first action brings them in */
+@media (hover: hover) { .fr-row:not(:hover):not(:focus-within) .fr-act.quiet { display: none; } }
+
+/* an empty tab: a small drawing and what would fill it */
+.fr-empty { display: grid; justify-items: start; gap: 12px; padding: 22px 6px 8px; }
+.fr-empty .way-glyph { width: 52px; }
+.fr-empty p { color: var(--muted); font-size: 13.5px; line-height: 1.55; max-width: 30em; }
+.fr-blocked { font-size: 13px; color: var(--faint); }
+@media (pointer: coarse) { .fr-tab { min-height: 40px; align-items: center; } .fr-send { min-height: 36px; padding: 6px 6px; } }

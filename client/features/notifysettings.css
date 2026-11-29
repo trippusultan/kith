@@ -1,0 +1,2 @@
+/* Muted channels are dimmed by rules written at runtime (see notifysettings.js); keep them readable when active or hovered. */
+.chan-item > .chan.active, .chan-item > .chan:hover, .chan-item > .chan:focus-visible { opacity: 1 !important; }

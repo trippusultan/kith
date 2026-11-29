@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="dark light">
+  <title>Kith</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- The boot figure: the mark constructed like a drawing (client/loading.js clones it for every later wait). -->
+  <div id="root"><div class="boot"><svg class="draft" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+    <path class="draft-rule" pathLength="1" d="M14 92H226"/>
+    <path class="draft-lens" d="M120 50.43A48 48 0 0 1 120 133.57A48 48 0 0 1 120 50.43Z"/>
+    <g class="draft-voice draft-left">
+      <path class="draft-arm" pathLength="1" d="M96 92L126.85 55.23"/>
+      <path class="draft-centre" d="M92 92h8M96 88v8"/>
+      <path class="draft-bubble" pathLength="1" d="M79.6 137.12A48 48 0 1 0 54.44 116L48 152Z"/>
+    </g>
+    <g class="draft-voice draft-right">
+      <path class="draft-arm" pathLength="1" d="M144 92L113.15 55.23"/>
+      <path class="draft-centre" d="M140 92h8M144 88v8"/>
+      <path class="draft-bubble" pathLength="1" d="M160.4 137.12A48 48 0 1 1 185.56 116L192 152Z"/>
+    </g>
+    <path class="draft-tick" d="M115.5 50.43h9M120 45.93v9"/>
+    <path class="draft-tick" d="M115.5 133.57h9M120 129.07v9"/>
+  </svg><p class="boot-caption" role="status">opening kith</p></div></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite" popover="manual"></div>
+  <noscript><p class="noscript">Kith needs JavaScript to run.</p></noscript>
+</body>
+</html>

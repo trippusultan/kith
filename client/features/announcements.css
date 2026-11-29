@@ -1,0 +1,9 @@
+.ann-from {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--muted); font-size: 12.5px;
+}
+.ann-from-icon { display: inline-flex; color: var(--faint); }
+.ann-from-icon .icon { width: 14px; height: 14px; }
+.ann-tag {
+  display: inline-block; margin-top: 4px; padding: 1px 8px; color: var(--honey); font-size: 12px;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--raise);
+}

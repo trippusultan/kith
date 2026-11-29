@@ -1,0 +1,18 @@
+/* Account settings: the form in ruled sections, then where you are signed in, as a ledger of devices. */
+.acct-dlg { width: min(500px, calc(100vw - 32px)); }
+.acct-sessions { display: grid; gap: 4px; }
+.acct-sessions .dlg-section { margin-bottom: 6px; }
+.acct-note { color: var(--faint); font-size: 12.5px; }
+.acct-sessions > .acct-note:empty { display: none; }
+.acct-list { list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; }
+.acct-session { display: flex; align-items: center; gap: 12px; padding: 10px 2px; box-shadow: inset 0 -1px var(--line); }
+.acct-session:last-child { box-shadow: none; }
+.acct-device { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--ground); color: var(--faint); box-shadow: inset 0 0 0 1px var(--line); }
+.acct-session.current .acct-device { color: var(--text); }
+.acct-session-text { flex: 1; display: grid; gap: 3px; min-width: 0; }
+.acct-session-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.acct-here { font: 600 10.5px/1.5 var(--mono); }
+.acct-meta { font: 11.5px/1.4 var(--mono); color: var(--faint); }
+.acct-session > .btn { flex: none; padding: 6px 10px; font-size: 13px; }
+.acct-sessions > .btn { justify-self: start; margin-top: 6px; margin-left: -10px; }
+.acct-sessions > .btn[hidden] { display: none; }
