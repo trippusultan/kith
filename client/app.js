@@ -1289,6 +1289,12 @@ function onScroll() {
   if (!s.me) return;
   if (nearBottom() && s.unseen) { s.unseen = false; updatePill(); }
   if (refs.scroller.scrollTop < 60) loadOlder();
+  // open actions whose message has scrolled out of view would belong to nothing on screen
+  const open = touchOpen && refs.scroller.querySelector('.msg.touch-open');
+  if (open) {
+    const r = open.getBoundingClientRect(); const v = refs.scroller.getBoundingClientRect();
+    if (r.bottom < v.top || r.top > v.bottom) closeTouch();
+  }
   checkNewer();
 }
 
@@ -1313,6 +1319,11 @@ function dropChannelView() {
   if (cleanup) safe(cleanup);
 }
 
+let touchOpen = null; // the id of the message whose actions a tap opened on a touch screen
+function closeTouch() {
+  touchOpen = null;
+  for (const m of document.querySelectorAll('.msg.touch-open')) m.classList.remove('touch-open');
+}
 function renderMessages(mode = 'auto') {
   if (!s.me) return;
   const el = refs.scroller;
@@ -1321,6 +1332,12 @@ function renderMessages(mode = 'auto') {
   const stick = mode === 'bottom' || (mode === 'auto' && nearBottom());
   const prevTop = el.scrollTop;
   const prevHeight = el.scrollHeight;
+  // the first message in view and where it sits: the rows are new nodes, so a change above it (a tag, a reaction) would
+  // otherwise slide it by that change's height
+  const view = el.getBoundingClientRect();
+  const anchor = !stick && mode !== 'prepend' ? [...el.querySelectorAll('.msg[data-id]')].find((r) => r.getBoundingClientRect().bottom > view.top) : null;
+  const anchorId = anchor?.dataset.id;
+  const anchorAt = anchor ? anchor.getBoundingClientRect().top : 0;
   const editFocused = s.editing && el.contains(document.activeElement) && document.activeElement.classList.contains('edit-input');
   const g = curGuild();
   const c = curChannel();
@@ -1353,10 +1370,16 @@ function renderMessages(mode = 'auto') {
     }
   }
   el.replaceChildren(...nodes.filter(Boolean));
+  if (touchOpen && !el.querySelector('.msg.touch-open')) touchOpen = null; // gone from view (another channel, deleted): forget it
   // the welcome is a page read from the top, not a conversation that grows at the bottom
-  if (stick && !el.querySelector('.welcome')) scrollBottom();
-  else if (mode === 'prepend') el.scrollTop = prevTop + (el.scrollHeight - prevHeight);
-  else el.scrollTop = prevTop;
+  // write scrollTop only when it must change: a write, even of the same value, stops a fling on iOS
+  const setTop = (top) => { if (Math.abs(el.scrollTop - top) >= 1) el.scrollTop = top; };
+  if (stick && !el.querySelector('.welcome')) setTop(el.scrollHeight - el.clientHeight);
+  else if (mode === 'prepend') setTop(prevTop + (el.scrollHeight - prevHeight));
+  else {
+    const again = anchorId && el.querySelector(`.msg[data-id="${CSS.escape(anchorId)}"]`);
+    setTop(again ? el.scrollTop + (again.getBoundingClientRect().top - anchorAt) : prevTop);
+  }
   if (editFocused) focusEdit();
   updatePill();
 }
@@ -1377,7 +1400,7 @@ function renderGroup(grp, c, g) {
   const rows = grp.items.map((m, i) => {
     const ctx = { message: m, channel: c, guild: g };
     const editing = s.editing && s.editing.id === m.id;
-    const row = h('div', { class: 'msg' + (i > 0 ? ' cont' : '') + (editing ? ' editing' : ''), 'data-id': m.id, 'data-author': m.author.id },
+    const row = h('div', { class: 'msg' + (i > 0 ? ' cont' : '') + (editing ? ' editing' : '') + (!editing && touchOpen === String(m.id) ? ' touch-open' : ''), 'data-id': m.id, 'data-author': m.author.id },
       i > 0 && h('time', { class: 'cont-time', datetime: m.created_at, title: fmtTime(m.created_at) }, shortTime(m.created_at)));
     if (editing) {
       row.append(editBox(m));
@@ -1391,7 +1414,9 @@ function renderGroup(grp, c, g) {
     if (actions.length) {
       row.append(h('div', { class: 'msg-actions' }, actions.map((a) => h('button', {
         class: 'icon-btn' + (a.danger ? ' danger' : ''), type: 'button', title: a.label, 'aria-label': a.label, 'data-action': a.id,
-        onclick: (e) => attempt(() => a.run?.(m, { ...ctx, button: e.currentTarget, row })),
+        // on a touch screen the tray over the composer goes once an action is picked (Reply needs the composer); after the
+        // action runs, since the reaction picker places itself by the button, which has no box once the tray is hidden
+        onclick: (e) => { attempt(() => a.run?.(m, { ...ctx, button: e.currentTarget, row })); if (noHover.matches) closeTouch(); },
       }, a.icon ? iconOf(a.icon) : a.label))));
     }
     for (const d of hooks.listMessageDecorators()) if (typeof d === 'function') safe(d, m, { row, before, after, text }, ctx);
@@ -1818,11 +1843,13 @@ async function loadFeatures() {
 // covers it, so --kb carries the height the keyboard hides and the app, dialogs and panels end above it.
 if (window.visualViewport) {
   const vv = window.visualViewport;
+  let lastKb = null;
   const fit = () => {
     // the height the keyboard takes, whatever iOS has panned; under 80 px it is zoom rounding or a scrollbar, not a keyboard
     const hidden = vv.scale > 1.01 ? 0 : Math.round(innerHeight - vv.height);
     const kb = hidden >= 80 ? hidden : 0;
-    document.documentElement.style.setProperty('--kb', kb + 'px');
+    // iOS fires this on every frame of a pan; setting the same value again would still restyle the whole app
+    if (kb !== lastKb) { lastKb = kb; document.documentElement.style.setProperty('--kb', kb + 'px'); }
     // iOS pans the page up to show the field; the app now fits above the keyboard, so put the page back
     if (kb && (scrollY || vv.offsetTop)) scrollTo(0, 0);
   };
@@ -1841,6 +1868,8 @@ document.addEventListener('click', (e) => {
   const msg = t?.closest('.msg');
   for (const m of document.querySelectorAll('.msg.touch-open')) if (m !== msg) m.classList.remove('touch-open');
   if (msg && !msg.classList.contains('editing')) msg.classList.toggle('touch-open');
+  // remembered by id, so the bar stays open when the list is drawn again (a new message, a reaction)
+  touchOpen = msg?.classList.contains('touch-open') && msg.dataset.id ? msg.dataset.id : null;
 });
 
 loadFeatures().then(boot, boot);

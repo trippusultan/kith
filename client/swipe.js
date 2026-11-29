@@ -22,7 +22,7 @@ export function tick() {
   iosSwitch.click();
 }
 
-const SKIP = 'input, textarea, select, [contenteditable="true"], pre, .crop-stage, .st-tabs, dialog, .menu, .panel, .msg.editing';
+const SKIP = 'input, textarea, select, [contenteditable="true"], pre, .crop-stage, .st-tabs, dialog, .menu, .panel, .msg.editing, .msg.touch-open, .msg-actions';
 const LOCK = 10;       // px of travel before the gesture picks an axis
 const REPLY_AT = 56;   // px a message slides before letting go replies
 const FLICK = 0.45;    // px per ms: a quick flick acts even short of the halfway point
